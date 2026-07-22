@@ -1,0 +1,26 @@
+package com.infatlan.bankingrequests.modules.productrequests.dto;
+
+import java.time.LocalDateTime;
+
+import com.infatlan.bankingrequests.modules.productrequests.enums.RequestStatus;
+
+public record ProductRequestResponse(
+		Long id,
+		String code,
+		LocalDateTime requestDate,
+		RequestStatus status,
+		String observations,
+		LocalDateTime updatedAt,
+
+		Long registeredById,
+		String registeredByName,
+				
+		Long customerId,
+		String customerCode,
+		String customerFullName,		
+		String customerIdentityNumber,
+		
+		Long productId,
+		String productCode,
+		String productName
+) {}

@@ -1,0 +1,69 @@
+<div class="page-header">
+    <div>
+        <h1>Cuentas</h1>
+        <p>Catálogo de cuentas bancarios disponibles.</p>
+    </div>
+</div>
+
+<div class="search-form">
+    <input type="text" placeholder="Buscar por código o nombre" [(ngModel)]="search">
+
+    <button type="button" class="button secondary" (click)="clearSearch()">
+        Limpiar
+    </button>
+</div>
+
+<p *ngIf="loading" class="message">
+    Cargando cuentas...
+</p>
+
+<p *ngIf="errorMessage" class="message error">
+    {{ errorMessage }}
+</p>
+
+<table *ngIf="
+    !loading &&
+    filteredAccounts.length > 0
+  ">
+
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr *ngFor="let account of filteredAccounts">
+            <td>{{ account.code }}</td>
+
+            <td>{{ account.name }}</td>
+
+            <td>{{ account.description }}</td>
+
+            <td>
+                {{ account.active ? 'Activo' : 'Inactivo' }}
+            </td>
+
+            <td>
+                <a [routerLink]="[
+            '/accounts',
+            account.id
+          ]" class="button">
+                    Ver
+                </a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<p *ngIf="
+    !loading &&
+    !errorMessage &&
+    filteredAccounts.length === 0
+  " class="message">
+    No se encontraron cuentas.
+</p>

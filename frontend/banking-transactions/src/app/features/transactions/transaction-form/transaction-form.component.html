@@ -1,0 +1,107 @@
+<div class="form-container">
+    <h1>Nueva transacción</h1>
+
+    <p>
+        Registre la solicitud de una cuenta bancaria.
+    </p>
+
+    <p *ngIf="loading">
+        Cargando información...
+    </p>
+
+    <p *ngIf="errorMessage" class="error">
+        {{ errorMessage }}
+    </p>
+
+    <form *ngIf="!loading" #transactionForm="ngForm" (ngSubmit)="save(transactionForm)">
+
+        <div class="form-group">
+            <label for="code">Código</label>
+
+            <input id="code" name="code" type="text" required maxlength="8" pattern="^[A-Z]{3}-[0-9]{4}$"
+                placeholder="ABC-0123" [ngModel]="transaction.code"
+                (ngModelChange)="transaction.code = $event.toUpperCase()">
+
+            <small *ngIf="
+          transactionForm.controls['code']?.touched &&
+          transactionForm.controls['code']?.invalid
+        ">
+                El código debe tener el formato ABC-0123.
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label for="customerId">Cliente</label>
+
+            <select id="customerId" name="customerId" required [(ngModel)]="transaction.customerId">
+
+                <option [ngValue]="0" disabled>
+                    Seleccione un cliente
+                </option>
+
+                <option *ngFor="let customer of customers" [ngValue]="customer.id">
+
+                    {{ customer.code }} -
+                    {{ customer.fullName }}
+                </option>
+            </select>
+
+            <small *ngIf="
+          transactionForm.controls['customerId']?.touched &&
+          transaction.customerId === 0
+        ">
+                Debe seleccionar un cliente.
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label for="accountId">Cuenta</label>
+
+            <select id="accountId" name="accountId" required [(ngModel)]="transaction.accountId">
+
+                <option [ngValue]="0" disabled>
+                    Seleccione una cuenta
+                </option>
+
+                <option *ngFor="let account of accounts" [ngValue]="account.id">
+
+                    {{ account.code }} -
+                    {{ account.name }}
+                </option>
+            </select>
+
+            <small *ngIf="
+          transactionForm.controls['accountId']?.touched &&
+          transaction.accountId === 0
+        ">
+                Debe seleccionar una cuenta.
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label for="observations">
+                Observaciones
+            </label>
+
+            <textarea id="observations" name="observations" rows="4" maxlength="500"
+                [(ngModel)]="transaction.observations">
+      </textarea>
+        </div>
+
+        <div class="form-actions">
+            <a routerLink="/transactions" class="button secondary">
+                Cancelar
+            </a>
+
+            <button type="submit" class="button primary" [disabled]="
+          saving ||
+          transactionForm.controls['code']?.invalid ||
+          transaction.customerId === 0 ||
+          transaction.accountId === 0
+        ">
+
+                {{ saving ? 'Guardando...' : 'Guardar' }}
+            </button>
+        </div>
+    </form>
+</div>

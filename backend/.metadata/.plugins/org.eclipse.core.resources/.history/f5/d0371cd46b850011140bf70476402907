@@ -1,0 +1,14 @@
+package com.infatlan.bankingtransactions;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+@ConfigurationPropertiesScan
+public class BankingTransactionsApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(BankingTransactionsApplication.class, args);
+	}
+
+}

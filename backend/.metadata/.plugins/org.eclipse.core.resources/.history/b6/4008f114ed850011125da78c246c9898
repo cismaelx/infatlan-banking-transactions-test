@@ -1,0 +1,5 @@
+package com.infatlan.bankingtransactions.modules.accounts.entity;
+
+public class Account {
+
+}

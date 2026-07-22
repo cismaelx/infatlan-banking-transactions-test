@@ -1,0 +1,18 @@
+CREATE TABLE products(
+	id					BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	code				VARCHAR(8) NOT NULL UNIQUE,
+	ammount				FLOAT NOT NULL DEFAULT 0,
+	registration_date	TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+	name				VARCHAR(100) NOT NULL,
+	description			VARCHAR(250),
+	active				BOOLEAN NOT NULL DEFAULT TRUE,
+	
+	customer_id			BIGINT NOT NULL,
+	
+	CONSTRAINT fk_request_customer
+		FOREIGN KEY(customer_id)
+		REFERENCES customers(id),
+	
+	CONSTRAINT chk_product_code
+		CHECK(code ~ '^[A-Z]{3}-[A-Z]{4}$')
+);

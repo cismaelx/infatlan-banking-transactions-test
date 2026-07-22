@@ -1,0 +1,60 @@
+<p *ngIf="loading">
+    Cargando cliente...
+</p>
+
+<p *ngIf="errorMessage" class="error">
+    {{ errorMessage }}
+</p>
+
+<div *ngIf="customer" class="detail-container">
+
+    <h1>Detalle del cliente</h1>
+
+    <div class="detail-row">
+        <strong>Código:</strong>
+        <span>{{ customer.code }}</span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Identidad:</strong>
+        <span>{{ customer.identityNumber }}</span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Nombre:</strong>
+        <span>{{ customer.fullName }}</span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Teléfono:</strong>
+        <span>{{ customer.phoneNumber }}</span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Correo:</strong>
+        <span>{{ customer.email }}</span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Dirección:</strong>
+        <span>{{ customer.address }}</span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Fecha de registro:</strong>
+        <span>
+            {{ customer.registrationDate | date:'dd/MM/yyyy' }}
+        </span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Estado:</strong>
+        <span>
+            {{ customer.active ? 'Activo' : 'Inactivo' }}
+        </span>
+    </div>
+
+    <a routerLink="/customers" class="button secondary">
+        Regresar
+    </a>
+</div>

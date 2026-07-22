@@ -1,0 +1,8 @@
+package com.infatlan.bankingtransactions.modules.accounts.dto;
+
+public record AccountResponse(
+		Long id,
+		String code,
+		Double ammount,
+		boolean active
+) { }

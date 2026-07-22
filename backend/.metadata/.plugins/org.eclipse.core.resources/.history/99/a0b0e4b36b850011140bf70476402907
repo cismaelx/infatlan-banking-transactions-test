@@ -1,0 +1,6 @@
+package com.infatlan.bankingtransactions.config;
+
+
+public record AppConfig() {
+
+}

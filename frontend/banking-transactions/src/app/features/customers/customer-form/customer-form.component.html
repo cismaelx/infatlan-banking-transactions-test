@@ -1,0 +1,68 @@
+<div class="form-container">
+    <h1>Nuevo cliente</h1>
+
+    <p *ngIf="errorMessage" class="error">
+        {{ errorMessage }}
+    </p>
+
+    <form #customerForm="ngForm" (ngSubmit)="save(customerForm)">
+
+        <div class="form-group">
+            <label for="code">Código</label>
+
+            <input id="code" name="code" type="text" required maxlength="8" pattern="^[A-Z]{3}-[0-9]{4}$"
+                placeholder="CLI-0123" [ngModel]="customer.code" (ngModelChange)="customer.code = $event.toUpperCase()">
+
+            <small *ngIf="
+          customerForm.controls['code']?.touched &&
+          customerForm.controls['code']?.invalid
+        ">
+                El código debe tener el formato CLI-0123.
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label for="identityNumber">
+                Número de identidad
+            </label>
+
+            <input id="identityNumber" name="identityNumber" type="text" required [(ngModel)]="customer.identityNumber">
+        </div>
+
+        <div class="form-group">
+            <label for="fullName">Nombre completo</label>
+
+            <input id="fullName" name="fullName" type="text" required [(ngModel)]="customer.fullName">
+        </div>
+
+        <div class="form-group">
+            <label for="phoneNumber">Teléfono</label>
+
+            <input id="phoneNumber" name="phoneNumber" type="text" required [(ngModel)]="customer.phoneNumber">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Correo electrónico</label>
+
+            <input id="email" name="email" type="email" required [(ngModel)]="customer.email">
+        </div>
+
+        <div class="form-group">
+            <label for="address">Dirección</label>
+
+            <textarea id="address" name="address" rows="3" required [(ngModel)]="customer.address">
+      </textarea>
+        </div>
+
+        <div class="form-actions">
+            <a routerLink="/customers" class="button secondary">
+                Cancelar
+            </a>
+
+            <button type="submit" class="button primary" [disabled]="saving">
+
+                {{ saving ? 'Guardando...' : 'Guardar' }}
+            </button>
+        </div>
+    </form>
+</div>

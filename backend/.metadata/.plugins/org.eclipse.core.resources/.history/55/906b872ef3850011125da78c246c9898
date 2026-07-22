@@ -1,0 +1,15 @@
+package com.infatlan.bankingtransactions.modules.products.dto;
+
+import java.time.LocalDateTime;
+
+public record ProductResponse(
+		
+		Long id,
+		String code,
+		Double ammount,
+		LocalDateTime registrationDate,
+		String name,
+		String description,
+		Boolean active
+		
+) {}

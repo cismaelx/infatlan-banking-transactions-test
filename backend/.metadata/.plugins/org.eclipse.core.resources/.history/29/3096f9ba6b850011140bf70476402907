@@ -1,0 +1,6 @@
+package com.infatlan.bankingtransactions.config;
+
+@ConfigurationProperties(prefix = "app")
+public record AppProperties() {
+
+}

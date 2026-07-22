@@ -1,0 +1,9 @@
+package com.infatlan.bankingrequests.modules.productrequests.enums;
+
+public enum RequestStatus {
+	
+	PENDING,
+	APPROVED,
+	REJECTED
+
+}

@@ -1,0 +1,11 @@
+package com.infatlan.bankingtransactions.modules.products.dto;
+
+public record ProductResponse(
+		
+		Long id,
+		String code,
+		String name,
+		String description,
+		Boolean active
+		
+) {}

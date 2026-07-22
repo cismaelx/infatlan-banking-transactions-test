@@ -1,0 +1,86 @@
+<p *ngIf="loading">
+    Cargando transacción...
+</p>
+
+<p *ngIf="errorMessage" class="error">
+    {{ errorMessage }}
+</p>
+
+<div *ngIf="transaction" class="detail-container">
+
+    <h1>Detalle de la transacción</h1>
+
+    <div class="detail-row">
+        <strong>Código:</strong>
+        <span>{{ transaction.code }}</span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Cliente:</strong>
+
+        <span>
+            {{ transaction.customerCode }} -
+            {{ transaction.customerFullName }}
+        </span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Identidad:</strong>
+        <span>{{ transaction.customerIdentityNumber }}</span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Cuenta:</strong>
+
+        <span>
+            {{ transaction.accountCode }} -
+            {{ transaction.accountName }}
+        </span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Fecha:</strong>
+
+        <span>
+            {{ transaction.requestDate | date:'dd/MM/yyyy HH:mm' }}
+        </span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Estado:</strong>
+
+        <span>
+            {{ getStatusName(transaction.status) }}
+        </span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Registrado por:</strong>
+        <span>{{ transaction.registeredByName }}</span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Observaciones:</strong>
+
+        <span>
+            {{ transaction.observations || 'Sin observaciones' }}
+        </span>
+    </div>
+
+    <div class="detail-row" *ngIf="transaction.updatedAt">
+
+        <strong>Última actualización:</strong>
+
+        <span>
+            {{ transaction.updatedAt | date:'dd/MM/yyyy HH:mm' }}
+        </span>
+    </div>
+
+    <a routerLink="/transactions" class="button secondary">
+        Regresar
+    </a>
+
+    <a routerLink="/transactions" class="button secondary">
+        Transferir
+    </a>
+</div>

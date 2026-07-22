@@ -1,0 +1,12 @@
+CREATE TABLE customers(
+	id 					BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	code				VARCHAR(8) NOT NULL UNIQUE,
+	
+	identity_number		VARCHAR(15) NOT NULL UNIQUE,
+	ammount				VARCHAR(150) NOT NULL,
+	registration_date	TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	active				BOOLEAN NOT NULL DEFAULT TRUE,
+	
+	CONSTRAINT chk_customer_code
+		CHECK(code ~ '^[A-Z]{3}-[0-9]{4}$')
+);

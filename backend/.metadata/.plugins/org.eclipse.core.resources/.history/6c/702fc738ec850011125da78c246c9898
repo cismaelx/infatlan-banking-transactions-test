@@ -1,0 +1,57 @@
+package com.infatlan.bankingtransactions.modules.products.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.infatlan.bankingtransactions.modules.products.dto.ProductResponse;
+import com.infatlan.bankingtransactions.modules.products.entity.Product;
+import com.infatlan.bankingtransactions.modules.products.repository.ProductRepository;
+import com.infatlan.bankingtransactions.shared.exception.ResourceNotFoundException;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ProductService {
+	
+	private final ProductRepository repository;
+	
+	public List<ProductResponse> getAllActiveProducts() {
+		return repository
+				.findAllByActiveTrueOrderByNameAsc()
+				.stream()
+				.map(this::mapToProductResponse)
+				.toList();
+	}
+	
+	public Product findActiveEntityById(Long productID) {
+		return repository
+				.findByIdAndActiveTrue(productID)
+				.orElseThrow(() -> new ResourceNotFoundException(
+						"No se encontro un producto activo con ID: " + productID
+				));
+	}
+	
+	public ProductResponse getActiveProductById(Long productID) {
+		Product product = repository
+				.findByIdAndActiveTrue(productID)
+				.orElseThrow(() -> new ResourceNotFoundException(
+						"Producto con ID: " + productID + ", no encontrado o inactivo"
+				));
+		return mapToProductResponse(product);
+	}
+	
+	private ProductResponse mapToProductResponse(Product product) {
+		return new ProductResponse(
+				product.getId(),
+				product.getCode(),
+				product.getName(),
+				product.getDescription(),
+				product.getActive()
+		);
+	}
+
+}

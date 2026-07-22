@@ -1,0 +1,158 @@
+package com.infatlan.bankingtransactions.modules.productrequests.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Locale;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.infatlan.bankingtransactions.modules.administrators.entity.Administrator;
+import com.infatlan.bankingtransactions.modules.administrators.service.AdministratorService;
+import com.infatlan.bankingtransactions.modules.customers.entity.Customer;
+import com.infatlan.bankingtransactions.modules.customers.service.CustomerService;
+import com.infatlan.bankingtransactions.modules.productrequests.dto.ApproveProductRequestRequest;
+import com.infatlan.bankingtransactions.modules.productrequests.dto.CreateProductRequestRequest;
+import com.infatlan.bankingtransactions.modules.productrequests.dto.ProductRequestResponse;
+import com.infatlan.bankingtransactions.modules.productrequests.dto.RejectProductRequestRequest;
+import com.infatlan.bankingtransactions.modules.productrequests.entity.ProductRequest;
+import com.infatlan.bankingtransactions.modules.productrequests.enums.RequestStatus;
+import com.infatlan.bankingtransactions.modules.productrequests.repository.ProductRequestRepository;
+import com.infatlan.bankingtransactions.modules.accounts.entity.Account;
+import com.infatlan.bankingtransactions.modules.accounts.service.AccountService;
+import com.infatlan.bankingtransactions.shared.exception.BusinessException;
+import com.infatlan.bankingtransactions.shared.exception.DuplicateResourceException;
+import com.infatlan.bankingtransactions.shared.exception.ResourceNotFoundException;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ProductRequestService {
+	
+	private final ProductRequestRepository repository;
+	private final CustomerService customerService;
+	private final AccountService productService;
+	private final AdministratorService administratorService;
+	
+	@Transactional
+	public ProductRequestResponse createProductRequest(CreateProductRequestRequest request) {
+		String code = request.code().trim().toUpperCase(Locale.ROOT);
+		
+		if(repository.existsByCode(code))
+			throw new DuplicateResourceException("Ya existe una solicitud de cuenta con codigo: " + code);
+		
+		Customer customer = customerService.findActiveEntityById(request.customerID());
+		Account product = productService.findActiveEntityById(request.productID());
+		Administrator administrator = administratorService.getDefaultAdministrator();
+		
+		LocalDateTime now = LocalDateTime.now();
+		
+		ProductRequest productRequest = ProductRequest.builder()
+				.code(code)
+				.requestDate(now)
+				.status(RequestStatus.PENDING)
+				.observations(normalizeOptional(request.observations()))
+				.updatedAt(now)
+				.registeredBy(administrator)
+				.customer(customer)
+				.product(product)
+				.build();
+		
+		ProductRequest savedProductRequest = repository.save(productRequest);
+		
+		return mapToProductRequestResponse(savedProductRequest);
+	}
+	
+	public List<ProductRequestResponse> getProductRequestList(String search, RequestStatus status) {
+		return repository
+				.findAllBySearchAndStatus(normalizeOptional(search), status)
+				.stream()
+				.map(this::mapToProductRequestResponse)
+				.toList();
+	}
+	
+	public ProductRequestResponse getProductRequest(Long productRequestID) {
+		return mapToProductRequestResponse(findEntityById(productRequestID));
+	}
+	
+	public List<ProductRequestResponse> getProductRequestsByCustomer(Long customerID) {
+		customerService.findActiveEntityById(customerID);
+		return repository
+				.findAllByCustomerIdOrderByRequestDateDesc(customerID)
+				.stream()
+				.map(this::mapToProductRequestResponse)
+				.toList();
+	}
+	
+	@Transactional
+	public ProductRequestResponse approveProductRequest(Long productRequestID, ApproveProductRequestRequest request) {
+		ProductRequest productRequest = findEntityById(productRequestID);
+		validatePendingStatus(productRequest);
+		
+		productRequest.setStatus(RequestStatus.APPROVED);
+		productRequest.setObservations(normalizeOptional(request.approvalReason()));
+		productRequest.setUpdatedAt(LocalDateTime.now());
+		
+		ProductRequest updatedProductRequest = repository.save(productRequest);
+		
+		return mapToProductRequestResponse(updatedProductRequest);
+	}
+	
+	@Transactional
+	public ProductRequestResponse rejectProductRequest(Long productRequestID, RejectProductRequestRequest request) {
+		ProductRequest productRequest = findEntityById(productRequestID);
+		validatePendingStatus(productRequest);
+		
+		productRequest.setStatus(RequestStatus.REJECTED);
+		productRequest.setObservations(normalizeOptional(request.rejectionReason()));
+		productRequest.setUpdatedAt(LocalDateTime.now());
+		
+		ProductRequest updatedProductRequest = repository.save(productRequest);
+		
+		return mapToProductRequestResponse(updatedProductRequest);
+	}
+	
+	private ProductRequest findEntityById(Long id) {
+		return repository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException(
+						"No se encontró la solicitud de la cuenta con id: " + id
+				));
+	}
+	
+	private void validatePendingStatus(ProductRequest productRequest) {
+		if(productRequest.getStatus() != RequestStatus.PENDING)
+			throw new BusinessException("Solo las solicitudes con estado PENDIENTE pueden cambiar de estado");
+	}
+	
+	private String normalizeOptional(String value) {
+		if(value == null || value.isBlank())
+			return null;
+		return value.trim();
+	}
+	
+	private ProductRequestResponse mapToProductRequestResponse(ProductRequest productRequest) {
+		return new ProductRequestResponse(
+				productRequest.getId(),
+				productRequest.getCode(),
+				productRequest.getRequestDate(),
+				productRequest.getStatus(),
+				productRequest.getObservations(),
+				productRequest.getUpdatedAt(),
+				
+				productRequest.getRegisteredBy().getId(),
+				productRequest.getRegisteredBy().getName(),
+				
+				productRequest.getCustomer().getId(),
+				productRequest.getCustomer().getCode(),
+				productRequest.getCustomer().getFullName(),
+				productRequest.getCustomer().getIdentityNumber(),
+				
+				productRequest.getProduct().getId(),
+				productRequest.getProduct().getCode(),
+				productRequest.getProduct().getName()
+		);
+	}
+
+}

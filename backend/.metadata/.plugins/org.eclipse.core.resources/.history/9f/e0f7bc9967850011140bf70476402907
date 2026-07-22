@@ -1,0 +1,11 @@
+CREATE TABLE administrators(
+	id 			BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	code 		VARCHAR(8) not null unique,
+	name		VARCHAR(100) not null,
+	username	VARCHAR(50) not null unique,
+	role		VARCHAR(20) not null,
+	active		BOOLEAN not null default true,
+	
+	CONSTRAINT chk_administrator_code
+		CHECK(code ~ '^[A-Z]{3}-[0-9]{4}$')
+);

@@ -1,0 +1,66 @@
+.page-header {
+    margin-bottom: 24px;
+}
+
+h1 {
+    margin: 0;
+}
+
+.page-header p {
+    margin: 5px 0 0;
+}
+
+.search-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.search-form input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: white;
+}
+
+th,
+td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: #f3f4f6;
+}
+
+.button {
+    display: inline-block;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    background-color: #6b7280;
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button.secondary {
+    background-color: #6b7280;
+}
+
+.message {
+    padding: 15px;
+    background-color: white;
+}
+
+.message.error {
+    color: #b91c1c;
+}

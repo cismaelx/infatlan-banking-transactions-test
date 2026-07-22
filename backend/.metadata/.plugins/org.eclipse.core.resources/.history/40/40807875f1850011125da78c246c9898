@@ -1,0 +1,12 @@
+package com.infatlan.bankingtransactions.modules.accounts.dto;
+
+import java.time.LocalDateTime;
+
+public record AccountResponse(
+		Long id,
+		String code,
+		Double ammount,
+		boolean active,
+		LocalDateTime registrationDate
+		Long customerId
+) { }

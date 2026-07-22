@@ -1,0 +1,7 @@
+package com.infatlan.bankingtransactions.modules.accounts.controller;
+
+@RestController
+@RequestMapping("/banking-transactions/accounts")
+public class AccountController {
+
+}

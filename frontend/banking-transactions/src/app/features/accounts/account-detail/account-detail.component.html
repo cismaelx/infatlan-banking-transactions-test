@@ -1,0 +1,39 @@
+<p *ngIf="loading">
+    Cargando cuenta...
+</p>
+
+<p *ngIf="errorMessage" class="error">
+    {{ errorMessage }}
+</p>
+
+<div *ngIf="account" class="detail-container">
+
+    <h1>Detalle de la cuenta</h1>
+
+    <div class="detail-row">
+        <strong>Código:</strong>
+        <span>{{ account.code }}</span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Nombre:</strong>
+        <span>{{ account.name }}</span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Descripción:</strong>
+        <span>{{ account.description }}</span>
+    </div>
+
+    <div class="detail-row">
+        <strong>Estado:</strong>
+
+        <span>
+            {{ account.active ? 'Activo' : 'Inactivo' }}
+        </span>
+    </div>
+
+    <a routerLink="/accounts" class="button secondary">
+        Regresar
+    </a>
+</div>

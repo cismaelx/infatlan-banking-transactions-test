@@ -1,0 +1,12 @@
+CREATE TABLE accounts(
+	id					BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	code				VARCHAR(8) NOT NULL UNIQUE,
+	ammount				FLOAT NOT NULL DEFAULT 0,
+	registration_date	TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	name				VARCHAR(100) NOT NULL,
+	description			VARCHAR(250),
+	active				BOOLEAN NOT NULL DEFAULT TRUE,
+	
+	CONSTRAINT chk_product_code
+		CHECK(code ~ '^[A-Z]{3}-[A-Z]{4}$')
+);

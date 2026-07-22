@@ -1,0 +1,45 @@
+package com.infatlan.bankingtransactions.modules.productrequests.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.infatlan.bankingrequests.modules.productrequests.entity.ProductRequest;
+import com.infatlan.bankingrequests.modules.productrequests.enums.RequestStatus;
+
+public interface ProductRequestRepository extends JpaRepository<ProductRequest, Long>{
+	
+	boolean existsByCode(String code);
+	
+	List<ProductRequest> findAllByCustomerIdOrderByRequestDateDesc(Long customerId);
+	
+	@Query(
+			"SELECT productRequest"
+			+ " FROM ProductRequest productRequest"
+			+ " JOIN FETCH productRequest.registeredBy administrator"
+			+ " JOIN FETCH productRequest.customer customer"
+			+ " JOIN FETCH productRequest.product product"
+			+ " WHERE("
+			+ "		:search IS NULL"
+			+ "		OR :search = ''"
+			+ "		OR LOWER(productRequest.code) LIKE LOWER(CONCAT('%', :search, '%'))"
+			+ " 	OR LOWER(customer.code) LIKE LOWER(CONCAT('%', :search, '%'))"
+			+ " 	OR LOWER(customer.fullName) LIKE LOWER(CONCAT('%', :search, '%'))"
+			+ " 	OR LOWER(customer.identityNumber) LIKE LOWER(CONCAT('%', :search, '%'))"
+			+ " 	OR LOWER(product.code) LIKE LOWER(CONCAT('%', :search, '%'))"
+			+ " 	OR LOWER(product.name) LIKE LOWER(CONCAT('%', :search, '%'))"
+			+ " )"
+			+ " AND("
+			+ "		:status IS NULL"
+			+ "		OR productRequest.status = :status"
+			+ " )"
+			+ " ORDER BY productRequest.requestDate DESC"
+	)
+	List<ProductRequest> findAllBySearchAndStatus(
+			@Param("search") String search, 
+			@Param("status") RequestStatus status
+	);
+
+}

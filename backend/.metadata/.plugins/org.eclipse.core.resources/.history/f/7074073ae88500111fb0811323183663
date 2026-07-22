@@ -1,0 +1,16 @@
+CREATE TABLE accounts(
+	id 					BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	code				VARCHAR(8) NOT NULL UNIQUE,
+	ammount				DOUBLE NOT NULL DEFAULT 0,
+	registration_date	TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	active				BOOLEAN NOT NULL DEFAULT TRUE,
+	
+	customer_id			BIGINT NOT NULL,
+	
+	CONSTRAINT fk_request_customer
+		FOREIGN KEY(customer_id)
+		REFERENCES customers(id),
+	
+	CONSTRAINT chk_customer_code
+		CHECK(code ~ '^[A-Z]{3}-[0-9]{4}$')
+);
