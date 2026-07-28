@@ -1,86 +1,479 @@
-<p *ngIf="loading">
-    Cargando transacción...
-</p>
+<div class="page-container">
 
-<p *ngIf="errorMessage" class="error">
-    {{ errorMessage }}
-</p>
+    <div *ngIf="loading" class="state-card">
 
-<div *ngIf="transaction" class="detail-container">
+        Cargando detalle de la transacción...
 
-    <h1>Detalle de la transacción</h1>
-
-    <div class="detail-row">
-        <strong>Código:</strong>
-        <span>{{ transaction.code }}</span>
     </div>
 
-    <div class="detail-row">
-        <strong>Cliente:</strong>
+    <div *ngIf="errorMessage" class="alert error">
 
-        <span>
-            {{ transaction.customerCode }} -
-            {{ transaction.customerFullName }}
-        </span>
+        {{ errorMessage }}
+
     </div>
 
-    <div class="detail-row">
-        <strong>Identidad:</strong>
-        <span>{{ transaction.customerIdentityNumber }}</span>
-    </div>
+    <section *ngIf="transaction && !loading" class="detail-card" [class.credit]="
+      transaction.transactionType === 'CREDIT'
+    " [class.debit]="
+      transaction.transactionType === 'DEBIT'
+    " [class.transfer]="
+      transaction.transactionType === 'TRANSFER'
+    ">
 
-    <div class="detail-row">
-        <strong>Cuenta:</strong>
+        <header class="detail-header">
 
-        <span>
-            {{ transaction.accountCode }} -
-            {{ transaction.accountName }}
-        </span>
-    </div>
+            <div class="operation-summary">
 
-    <div class="detail-row">
-        <strong>Fecha:</strong>
+                <div class="operation-icon">
 
-        <span>
-            {{ transaction.requestDate | date:'dd/MM/yyyy HH:mm' }}
-        </span>
-    </div>
+                    {{
+                    getTransactionIcon(
+                    transaction.transactionType
+                    )
+                    }}
 
-    <div class="detail-row">
-        <strong>Estado:</strong>
+                </div>
 
-        <span>
-            {{ getStatusName(transaction.status) }}
-        </span>
-    </div>
+                <div>
 
-    <div class="detail-row">
-        <strong>Registrado por:</strong>
-        <span>{{ transaction.registeredByName }}</span>
-    </div>
+                    <span class="section-label">
+                        Detalle de movimiento
+                    </span>
 
-    <div class="detail-row">
-        <strong>Observaciones:</strong>
+                    <h1>
+                        {{
+                        getTransactionTypeLabel(
+                        transaction.transactionType
+                        )
+                        }}
+                    </h1>
 
-        <span>
-            {{ transaction.observations || 'Sin observaciones' }}
-        </span>
-    </div>
+                    <p>
+                        {{
+                        getTransactionDescription(
+                        transaction.transactionType
+                        )
+                        }}
+                    </p>
 
-    <div class="detail-row" *ngIf="transaction.updatedAt">
+                </div>
 
-        <strong>Última actualización:</strong>
+            </div>
 
-        <span>
-            {{ transaction.updatedAt | date:'dd/MM/yyyy HH:mm' }}
-        </span>
-    </div>
+            <div class="header-date">
 
-    <a routerLink="/transactions" class="button secondary">
-        Regresar
-    </a>
+                <span>Fecha de operación</span>
 
-    <a routerLink="/transactions" class="button secondary">
-        Transferir
-    </a>
+                <strong>
+                    {{
+                    transaction.createdAt
+                    | date:'dd/MM/yyyy'
+                    }}
+                </strong>
+
+                <small>
+                    {{
+                    transaction.createdAt
+                    | date:'HH:mm:ss'
+                    }}
+                </small>
+
+            </div>
+
+        </header>
+
+        <section class="amount-section">
+
+            <span class="amount-label">
+                Monto de la operación
+            </span>
+
+            <strong class="amount-value">
+
+                {{
+                getAmountPrefix(
+                transaction.transactionType
+                )
+                }}{{
+                transaction.amount
+                | currency:
+                'HNL':
+                'symbol-narrow':
+                '1.2-2'
+                }}
+
+            </strong>
+
+            <span class="currency-label">
+                HNL
+            </span>
+
+        </section>
+
+        <div class="detail-content">
+
+            <section class="detail-section">
+
+                <div class="section-heading">
+
+                    <h2>Información general</h2>
+
+                    <p>
+                        Identificación y registro de la operación.
+                    </p>
+
+                </div>
+
+                <div class="details-grid">
+
+                    <div class="detail-field full-width">
+
+                        <span class="field-label">
+                            Referencia
+                        </span>
+
+                        <span class="field-value reference">
+                            {{ transaction.reference }}
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Tipo de transacción
+                        </span>
+
+                        <span class="field-value">
+
+                            {{
+                            getTransactionTypeLabel(
+                            transaction.transactionType
+                            )
+                            }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Realizada por
+                        </span>
+
+                        <span class="field-value">
+                            {{ transaction.performedByName }}
+                        </span>
+
+                        <small class="field-secondary">
+                            Administrador ID:
+                            {{ transaction.performedById }}
+                        </small>
+
+                    </div>
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Fecha
+                        </span>
+
+                        <span class="field-value">
+
+                            {{
+                            transaction.createdAt
+                            | date:'dd/MM/yyyy'
+                            }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Hora
+                        </span>
+
+                        <span class="field-value">
+
+                            {{
+                            transaction.createdAt
+                            | date:'HH:mm:ss'
+                            }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="detail-section accounts-section">
+
+                <div class="section-heading">
+
+                    <h2>Cuentas involucradas</h2>
+
+                    <p>
+                        Variación de saldo producida por la
+                        transacción.
+                    </p>
+
+                </div>
+
+                <div class="accounts-flow" [class.single-account]="
+            transaction.transactionType !==
+            'TRANSFER'
+          ">
+
+                    <article *ngIf="transaction.sourceAccountId" class="account-card source">
+
+                        <span class="account-role">
+                            Cuenta de origen
+                        </span>
+
+                        <a class="account-number" [routerLink]="[
+                '/accounts',
+                transaction.sourceAccountId
+              ]">
+
+                            {{ transaction.sourceAccountNumber }}
+
+                        </a>
+
+                        <div class="balance-details">
+
+                            <div class="balance-row">
+
+                                <span>Saldo anterior</span>
+
+                                <strong>
+
+                                    {{
+                                    (
+                                    transaction
+                                    .sourceBalanceBefore ?? 0
+                                    )
+                                    | currency:
+                                    'HNL':
+                                    'symbol-narrow':
+                                    '1.2-2'
+                                    }}
+
+                                </strong>
+
+                            </div>
+
+                            <div class="balance-change debit-change">
+
+                                <span>Débito aplicado</span>
+
+                                <strong>
+
+                                    −{{
+                                    transaction.amount
+                                    | currency:
+                                    'HNL':
+                                    'symbol-narrow':
+                                    '1.2-2'
+                                    }}
+
+                                </strong>
+
+                            </div>
+
+                            <div class="balance-row result">
+
+                                <span>Saldo posterior</span>
+
+                                <strong>
+
+                                    {{
+                                    (
+                                    transaction
+                                    .sourceBalanceAfter ?? 0
+                                    )
+                                    | currency:
+                                    'HNL':
+                                    'symbol-narrow':
+                                    '1.2-2'
+                                    }}
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <a class="account-action" [routerLink]="[
+                '/accounts',
+                transaction.sourceAccountId
+              ]">
+
+                            Ver cuenta
+
+                        </a>
+
+                    </article>
+
+                    <div *ngIf="
+              transaction.sourceAccountId &&
+              transaction.destinationAccountId
+            " class="flow-arrow">
+
+                        →
+
+                    </div>
+
+                    <article *ngIf="transaction.destinationAccountId" class="account-card destination">
+
+                        <span class="account-role">
+                            Cuenta de destino
+                        </span>
+
+                        <a class="account-number" [routerLink]="[
+                '/accounts',
+                transaction.destinationAccountId
+              ]">
+
+                            {{ transaction.destinationAccountNumber }}
+
+                        </a>
+
+                        <div class="balance-details">
+
+                            <div class="balance-row">
+
+                                <span>Saldo anterior</span>
+
+                                <strong>
+
+                                    {{
+                                    (
+                                    transaction
+                                    .destinationBalanceBefore ?? 0
+                                    )
+                                    | currency:
+                                    'HNL':
+                                    'symbol-narrow':
+                                    '1.2-2'
+                                    }}
+
+                                </strong>
+
+                            </div>
+
+                            <div class="balance-change credit-change">
+
+                                <span>Crédito aplicado</span>
+
+                                <strong>
+
+                                    +{{
+                                    transaction.amount
+                                    | currency:
+                                    'HNL':
+                                    'symbol-narrow':
+                                    '1.2-2'
+                                    }}
+
+                                </strong>
+
+                            </div>
+
+                            <div class="balance-row result">
+
+                                <span>Saldo posterior</span>
+
+                                <strong>
+
+                                    {{
+                                    (
+                                    transaction
+                                    .destinationBalanceAfter ?? 0
+                                    )
+                                    | currency:
+                                    'HNL':
+                                    'symbol-narrow':
+                                    '1.2-2'
+                                    }}
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <a class="account-action" [routerLink]="[
+                '/accounts',
+                transaction.destinationAccountId
+              ]">
+
+                            Ver cuenta
+
+                        </a>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+            <section class="detail-section description-section">
+
+                <div class="section-heading">
+
+                    <h2>Descripción</h2>
+
+                    <p>
+                        Concepto proporcionado al registrar el
+                        movimiento.
+                    </p>
+
+                </div>
+
+                <div class="description-box" [class.empty-value]="
+            !transaction.description
+          ">
+
+                    {{
+                    transaction.description ||
+                    'La transacción no contiene una descripción.'
+                    }}
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <footer class="detail-actions">
+
+            <a routerLink="/transactions/history" class="button secondary">
+
+                Regresar al historial
+
+            </a>
+
+            <a class="button primary" [routerLink]="
+          getNewOperationRoute(
+            transaction.transactionType
+          )
+        ">
+
+                {{
+                getNewOperationLabel(
+                transaction.transactionType
+                )
+                }}
+
+            </a>
+
+        </footer>
+
+    </section>
+
 </div>

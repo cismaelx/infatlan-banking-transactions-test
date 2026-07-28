@@ -1,6 +1,452 @@
-<div class="page-header">
-    <div>
-        <h1>Transferencia interna</h1>
-        <p>Transferir fondos entre cuentas bancarias.</p>
-    </div>
+<div class="page-container">
+
+    <section class="form-card">
+
+        <header class="form-header">
+
+            <div class="operation-icon">
+                ⇄
+            </div>
+
+            <div>
+
+                <span class="section-label">
+                    Operaciones bancarias
+                </span>
+
+                <h1>Transferencia interna</h1>
+
+                <p>
+                    Transfiera fondos entre dos cuentas bancarias
+                    activas.
+                </p>
+
+            </div>
+
+        </header>
+
+        <div *ngIf="loading" class="state-message">
+
+            Cargando cuentas bancarias...
+
+        </div>
+
+        <div *ngIf="errorMessage" class="alert error">
+
+            {{ errorMessage }}
+
+        </div>
+
+        <form *ngIf="!loading" #transferForm="ngForm" (ngSubmit)="save(transferForm)">
+
+            <div class="form-body">
+
+                <div class="operation-note">
+
+                    <strong>Transferencia entre cuentas</strong>
+
+                    <span>
+                        El monto será descontado de la cuenta de
+                        origen y acreditado inmediatamente en la
+                        cuenta de destino.
+                    </span>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="sourceAccountId">
+                            Cuenta de origen
+                            <span class="required">*</span>
+                        </label>
+
+                        <select #sourceAccountId="ngModel" id="sourceAccountId" name="sourceAccountId" required
+                            [class.invalid]="
+                sourceAccountId.touched &&
+                sourceAccountId.invalid
+              " [ngModel]="transfer.sourceAccountId" (ngModelChange)="
+                selectSourceAccount($event)
+              ">
+
+                            <option [ngValue]="null">
+                                Seleccione la cuenta de origen
+                            </option>
+
+                            <option *ngFor="let account of sourceAccounts" [ngValue]="account.id">
+
+                                {{ account.accountNumber }}
+                                —
+                                {{ account.customerFullName }}
+                                —
+                                {{
+                                account.balance
+                                | currency:
+                                account.accountCurrency:
+                                'symbol-narrow':
+                                '1.2-2'
+                                }}
+
+                            </option>
+
+                        </select>
+
+                        <small *ngIf="
+                sourceAccountId.touched &&
+                sourceAccountId.invalid
+              " class="validation-error">
+
+                            Debe seleccionar la cuenta de origen.
+
+                        </small>
+
+                        <small *ngIf="sourceAccounts.length === 0" class="field-warning">
+
+                            No hay cuentas activas con saldo disponible.
+
+                        </small>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="destinationAccountId">
+                            Cuenta de destino
+                            <span class="required">*</span>
+                        </label>
+
+                        <select #destinationAccountId="ngModel" id="destinationAccountId" name="destinationAccountId"
+                            required [disabled]="
+                transfer.sourceAccountId === null
+              " [class.invalid]="
+                destinationAccountId.touched &&
+                destinationAccountId.invalid
+              " [ngModel]="
+                transfer.destinationAccountId
+              " (ngModelChange)="
+                selectDestinationAccount($event)
+              ">
+
+                            <option [ngValue]="null">
+                                Seleccione la cuenta de destino
+                            </option>
+
+                            <option *ngFor="
+                  let account of destinationAccounts
+                " [ngValue]="account.id">
+
+                                {{ account.accountNumber }}
+                                —
+                                {{ account.customerFullName }}
+                                —
+                                {{
+                                account.balance
+                                | currency:
+                                account.accountCurrency:
+                                'symbol-narrow':
+                                '1.2-2'
+                                }}
+
+                            </option>
+
+                        </select>
+
+                        <small *ngIf="
+                destinationAccountId.touched &&
+                destinationAccountId.invalid
+              " class="validation-error">
+
+                            Debe seleccionar la cuenta de destino.
+
+                        </small>
+
+                    </div>
+
+                    <section *ngIf="
+              selectedSourceAccount ||
+              selectedDestinationAccount
+            " class="transfer-preview full-width">
+
+                        <article class="account-panel source" *ngIf="selectedSourceAccount">
+
+                            <span class="panel-label">
+                                Cuenta de origen
+                            </span>
+
+                            <strong class="account-number">
+                                {{ selectedSourceAccount.accountNumber }}
+                            </strong>
+
+                            <span class="customer-name">
+                                {{
+                                selectedSourceAccount.customerFullName
+                                }}
+                            </span>
+
+                            <div class="balance-row">
+
+                                <span>Saldo actual</span>
+
+                                <strong>
+                                    {{
+                                    selectedSourceAccount.balance
+                                    | currency:
+                                    selectedSourceAccount.accountCurrency:
+                                    'symbol-narrow':
+                                    '1.2-2'
+                                    }}
+                                </strong>
+
+                            </div>
+
+                            <div class="balance-row result" [class.invalid-balance]="
+                  hasInsufficientBalance
+                ">
+
+                                <span>Saldo resultante</span>
+
+                                <strong>
+                                    {{
+                                    sourceBalanceAfter
+                                    | currency:
+                                    selectedSourceAccount.accountCurrency:
+                                    'symbol-narrow':
+                                    '1.2-2'
+                                    }}
+                                </strong>
+
+                            </div>
+
+                        </article>
+
+                        <div *ngIf="
+                selectedSourceAccount &&
+                selectedDestinationAccount
+              " class="transfer-arrow">
+
+                            →
+
+                        </div>
+
+                        <article class="account-panel destination" *ngIf="selectedDestinationAccount">
+
+                            <span class="panel-label">
+                                Cuenta de destino
+                            </span>
+
+                            <strong class="account-number">
+                                {{
+                                selectedDestinationAccount.accountNumber
+                                }}
+                            </strong>
+
+                            <span class="customer-name">
+                                {{
+                                selectedDestinationAccount
+                                .customerFullName
+                                }}
+                            </span>
+
+                            <div class="balance-row">
+
+                                <span>Saldo actual</span>
+
+                                <strong>
+                                    {{
+                                    selectedDestinationAccount.balance
+                                    | currency:
+                                    selectedDestinationAccount.accountCurrency:
+                                    'symbol-narrow':
+                                    '1.2-2'
+                                    }}
+                                </strong>
+
+                            </div>
+
+                            <div class="balance-row result">
+
+                                <span>Saldo resultante</span>
+
+                                <strong>
+                                    {{
+                                    destinationBalanceAfter
+                                    | currency:
+                                    selectedDestinationAccount.accountCurrency:
+                                    'symbol-narrow':
+                                    '1.2-2'
+                                    }}
+                                </strong>
+
+                            </div>
+
+                        </article>
+
+                    </section>
+
+                    <div class="form-group">
+
+                        <label for="amount">
+                            Monto de la transferencia
+                            <span class="required">*</span>
+                        </label>
+
+                        <div class="amount-input" [class.invalid]="hasInsufficientBalance">
+
+                            <span>
+                                {{
+                                selectedSourceAccount
+                                ?.accountCurrency === 'USD'
+                                ? '$'
+                                : 'L'
+                                }}
+                            </span>
+
+                            <input #amount="ngModel" id="amount" name="amount" type="number" required min="0.01"
+                                max="99999999999999999.99" step="0.01" placeholder="0.00" [class.invalid]="
+                  amount.touched &&
+                  (
+                    amount.invalid ||
+                    hasInsufficientBalance
+                  )
+                " [(ngModel)]="transfer.amount">
+
+                        </div>
+
+                        <small *ngIf="
+                amount.touched &&
+                amount.errors?.['required']
+              " class="validation-error">
+
+                            El monto es obligatorio.
+
+                        </small>
+
+                        <small *ngIf="
+                amount.touched &&
+                amount.errors?.['min']
+              " class="validation-error">
+
+                            El monto mínimo permitido es 0.01.
+
+                        </small>
+
+                        <small *ngIf="
+                amount.touched &&
+                amount.errors?.['max']
+              " class="validation-error">
+
+                            El monto supera el máximo permitido.
+
+                        </small>
+
+                        <small *ngIf="
+                amount.touched &&
+                hasInsufficientBalance
+              " class="validation-error">
+
+                            El monto supera el saldo disponible de la
+                            cuenta de origen.
+
+                        </small>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>
+                            Resumen de la operación
+                        </label>
+
+                        <div class="operation-summary">
+
+                            <strong>
+                                {{
+                                transfer.amount || 0
+                                | currency:
+                                (
+                                selectedSourceAccount
+                                ?.accountCurrency ?? 'HNL'
+                                ):
+                                'symbol-narrow':
+                                '1.2-2'
+                                }}
+                            </strong>
+
+                            <span>
+                                {{
+                                selectedSourceAccount &&
+                                selectedDestinationAccount
+                                ? (
+                                selectedSourceAccount
+                                .accountNumber +
+                                ' → ' +
+                                selectedDestinationAccount
+                                .accountNumber
+                                )
+                                : 'Seleccione ambas cuentas'
+                                }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-group full-width">
+
+                        <label for="description">
+                            Descripción
+                        </label>
+
+                        <textarea #description="ngModel" id="description" name="description" rows="4" maxlength="500"
+                            placeholder="Descripción o concepto de la transferencia" [(ngModel)]="transfer.description">
+            </textarea>
+
+                        <div class="field-footer">
+
+                            <small class="field-help">
+                                Este campo es opcional.
+                            </small>
+
+                            <small class="character-counter">
+                                {{ transfer.description.length }}/500
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <footer class="form-actions">
+
+                <a routerLink="/transactions/history" class="button secondary">
+
+                    Cancelar
+
+                </a>
+
+                <button type="submit" class="button transfer" [disabled]="
+            saving ||
+            sourceAccounts.length === 0 ||
+            hasInsufficientBalance ||
+            hasSameAccount
+          ">
+
+                    {{
+                    saving
+                    ? 'Procesando...'
+                    : 'Realizar transferencia'
+                    }}
+
+                </button>
+
+            </footer>
+
+        </form>
+
+    </section>
+
 </div>

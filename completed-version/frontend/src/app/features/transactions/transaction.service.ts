@@ -2,69 +2,76 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { environment } from '../../../environments/environment';
+import {
+  BankTransaction,
+  CreditRequest,
+  DebitRequest,
+  TransferRequest
+} from './transaction.interface';
 
-import { CreateTransactionRequest, RejectTransactionRequest, Transaction } from './transaction.interface';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TransactionService {
 
-  private readonly apiUrl = `${environment.apiUrl}/account-requests`;
+  private readonly apiUrl =
+    `${environment.apiUrl}/transactions`;
 
-  constructor(private http: HttpClient) {
+  constructor(
+    private readonly http: HttpClient
+  ) {
   }
 
-  getAll(): Observable<Transaction[]> {
-    return this.http.get<Transaction[]>(this.apiUrl);
+  getAll(): Observable<BankTransaction[]> {
+    return this.http.get<BankTransaction[]>(
+      this.apiUrl
+    );
   }
 
-  getById(id: number): Observable<Transaction> {
-    return this.http.get<Transaction>(
+  getById(id: number): Observable<BankTransaction> {
+    return this.http.get<BankTransaction>(
       `${this.apiUrl}/${id}`
     );
   }
 
-  getByCustomer(
-    customerId: number
-  ): Observable<Transaction[]> {
+  getByAccountId(
+    accountId: number
+  ): Observable<BankTransaction[]> {
 
-    return this.http.get<Transaction[]>(
-      `${this.apiUrl}/customer/${customerId}`
+    return this.http.get<BankTransaction[]>(
+      `${this.apiUrl}/account/${accountId}`
     );
   }
 
-  create(
-    request: CreateTransactionRequest
-  ): Observable<Transaction> {
+  credit(
+    request: CreditRequest
+  ): Observable<BankTransaction> {
 
-    return this.http.post<Transaction>(
-      this.apiUrl,
+    return this.http.post<BankTransaction>(
+      `${this.apiUrl}/credit`,
       request
     );
   }
 
-  approve(id: number): Observable<Transaction> {
-    return this.http.patch<Transaction>(
-      `${this.apiUrl}/${id}/approve`,
-      {}
-    );
-  }
+  debit(
+    request: DebitRequest
+  ): Observable<BankTransaction> {
 
-  reject(
-    id: number,
-    reason: string
-  ): Observable<Transaction> {
-
-    const request: RejectTransactionRequest = {
-      reason
-    };
-
-    return this.http.patch<Transaction>(
-      `${this.apiUrl}/${id}/reject`,
+    return this.http.post<BankTransaction>(
+      `${this.apiUrl}/debit`,
       request
     );
   }
-  
+
+  transfer(
+    request: TransferRequest
+  ): Observable<BankTransaction> {
+
+    return this.http.post<BankTransaction>(
+      `${this.apiUrl}/transfer`,
+      request
+    );
+  }
 }

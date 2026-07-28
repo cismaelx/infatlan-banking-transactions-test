@@ -1,6 +1,292 @@
-<div class="page-header">
-    <div>
-        <h1>Crédito bancario</h1>
-        <p>Registrar un crédito en una cuenta bancaria.</p>
-    </div>
+<div class="page-container">
+
+    <section class="form-card">
+
+        <header class="form-header">
+
+            <div class="operation-icon">
+                +
+            </div>
+
+            <div>
+
+                <span class="section-label">
+                    Operaciones bancarias
+                </span>
+
+                <h1>Crédito bancario</h1>
+
+                <p>
+                    Registre un ingreso de fondos en una cuenta
+                    bancaria activa.
+                </p>
+
+            </div>
+
+        </header>
+
+        <div *ngIf="loading" class="state-message">
+
+            Cargando cuentas bancarias...
+
+        </div>
+
+        <div *ngIf="errorMessage" class="alert error">
+
+            {{ errorMessage }}
+
+        </div>
+
+        <form *ngIf="!loading" #creditForm="ngForm" (ngSubmit)="save(creditForm)">
+
+            <div class="form-body">
+
+                <div class="operation-note">
+
+                    <strong>Operación de crédito</strong>
+
+                    <span>
+                        El monto ingresado será sumado al saldo
+                        disponible de la cuenta seleccionada.
+                    </span>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group full-width">
+
+                        <label for="accountId">
+                            Cuenta bancaria
+                            <span class="required">*</span>
+                        </label>
+
+                        <select #accountId="ngModel" id="accountId" name="accountId" required [class.invalid]="
+                accountId.touched &&
+                accountId.invalid
+              " [(ngModel)]="credit.accountId">
+
+                            <option [ngValue]="null">
+                                Seleccione una cuenta
+                            </option>
+
+                            <option *ngFor="let account of accounts" [ngValue]="account.id">
+
+                                {{ account.accountNumber }}
+                                —
+                                {{ account.customerFullName }}
+                                —
+                                {{
+                                account.balance
+                                | currency:
+                                account.accountCurrency:
+                                'symbol-narrow':
+                                '1.2-2'
+                                }}
+
+                            </option>
+
+                        </select>
+
+                        <small *ngIf="
+                accountId.touched &&
+                accountId.invalid
+              " class="validation-error">
+
+                            Debe seleccionar una cuenta bancaria.
+
+                        </small>
+
+                        <small *ngIf="accounts.length === 0" class="field-warning">
+
+                            No hay cuentas activas disponibles.
+
+                        </small>
+
+                    </div>
+
+                    <section *ngIf="selectedAccount" class="account-preview full-width">
+
+                        <div class="account-preview-header">
+
+                            <div>
+
+                                <span class="preview-label">
+                                    Cuenta seleccionada
+                                </span>
+
+                                <strong class="account-number">
+                                    {{ selectedAccount.accountNumber }}
+                                </strong>
+
+                            </div>
+
+                            <span class="currency-badge">
+                                {{ selectedAccount.accountCurrency }}
+                            </span>
+
+                        </div>
+
+                        <div class="account-preview-grid">
+
+                            <div class="preview-item">
+
+                                <span>Cliente</span>
+
+                                <strong>
+                                    {{ selectedAccount.customerFullName }}
+                                </strong>
+
+                                <small>
+                                    {{ selectedAccount.customerCode }}
+                                </small>
+
+                            </div>
+
+                            <div class="preview-item">
+
+                                <span>Saldo actual</span>
+
+                                <strong>
+                                    {{
+                                    selectedAccount.balance
+                                    | currency:
+                                    selectedAccount.accountCurrency:
+                                    'symbol-narrow':
+                                    '1.2-2'
+                                    }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <div class="form-group">
+
+                        <label for="amount">
+                            Monto del crédito
+                            <span class="required">*</span>
+                        </label>
+
+                        <div class="amount-input">
+
+                            <span>
+                                {{
+                                selectedAccount?.accountCurrency === 'USD'
+                                ? '$'
+                                : 'L'
+                                }}
+                            </span>
+
+                            <input #amount="ngModel" id="amount" name="amount" type="number" required min="0.01"
+                                step="0.01" placeholder="0.00" [class.invalid]="
+                  amount.touched &&
+                  amount.invalid
+                " [(ngModel)]="credit.amount">
+
+                        </div>
+
+                        <small *ngIf="
+                amount.touched &&
+                amount.errors?.['required']
+              " class="validation-error">
+
+                            El monto es obligatorio.
+
+                        </small>
+
+                        <small *ngIf="
+                amount.touched &&
+                amount.errors?.['min']
+              " class="validation-error">
+
+                            El monto mínimo permitido es 0.01.
+
+                        </small>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>
+                            Saldo resultante
+                        </label>
+
+                        <div class="resulting-balance">
+
+                            <span>
+                                {{
+                                resultingBalance
+                                | currency:
+                                (selectedAccount?.accountCurrency ?? 'HNL'):
+                                'symbol-narrow':
+                                '1.2-2'
+                                }}
+                            </span>
+
+                            <small>
+                                Después de aplicar el crédito
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-group full-width">
+
+                        <label for="description">
+                            Descripción
+                        </label>
+
+                        <textarea #description="ngModel" id="description" name="description" rows="4" maxlength="500"
+                            placeholder="Descripción o concepto del crédito" [(ngModel)]="credit.description">
+            </textarea>
+
+                        <div class="field-footer">
+
+                            <small class="field-help">
+                                Este campo es opcional.
+                            </small>
+
+                            <small class="character-counter">
+                                {{ credit.description.length }}/500
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <footer class="form-actions">
+
+                <a routerLink="/transactions/history" class="button secondary">
+
+                    Cancelar
+
+                </a>
+
+                <button type="submit" class="button credit" [disabled]="
+            saving ||
+            accounts.length === 0
+          ">
+
+                    {{
+                    saving
+                    ? 'Procesando...'
+                    : 'Registrar crédito'
+                    }}
+
+                </button>
+
+            </footer>
+
+        </form>
+
+    </section>
+
 </div>

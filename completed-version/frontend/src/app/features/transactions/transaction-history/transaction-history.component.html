@@ -1,6 +1,457 @@
-<div class="page-header">
-    <div>
-        <h1>Historial de movimientos</h1>
-        <p>Consulta de créditos, débitos y transferencias.</p>
-    </div>
+<div class="page-container">
+
+    <header class="page-header">
+
+        <div>
+
+            <span class="section-label">
+                Movimientos bancarios
+            </span>
+
+            <h1>Historial de transacciones</h1>
+
+            <p>
+                Consulte los créditos, débitos y transferencias
+                procesados en el sistema.
+            </p>
+
+        </div>
+
+        <div class="header-actions">
+
+            <a routerLink="/transactions/credit" class="button operation credit">
+
+                Nuevo crédito
+
+            </a>
+
+            <a routerLink="/transactions/debit" class="button operation debit">
+
+                Nuevo débito
+
+            </a>
+
+            <a routerLink="/transactions/transfer" class="button operation transfer">
+
+                Nueva transferencia
+
+            </a>
+
+        </div>
+
+    </header>
+
+    <section class="summary-grid">
+
+        <article class="summary-card total">
+
+            <span class="summary-label">
+                Total de movimientos
+            </span>
+
+            <strong>
+                {{ transactions.length }}
+            </strong>
+
+            <small>
+                Operaciones registradas
+            </small>
+
+        </article>
+
+        <article class="summary-card credit">
+
+            <span class="summary-label">
+                Créditos
+            </span>
+
+            <strong>
+                {{ creditCount }}
+            </strong>
+
+            <small>
+                Ingresos procesados
+            </small>
+
+        </article>
+
+        <article class="summary-card debit">
+
+            <span class="summary-label">
+                Débitos
+            </span>
+
+            <strong>
+                {{ debitCount }}
+            </strong>
+
+            <small>
+                Retiros procesados
+            </small>
+
+        </article>
+
+        <article class="summary-card transfer">
+
+            <span class="summary-label">
+                Transferencias
+            </span>
+
+            <strong>
+                {{ transferCount }}
+            </strong>
+
+            <small>
+                Movimientos entre cuentas
+            </small>
+
+        </article>
+
+    </section>
+
+    <section class="content-card">
+
+        <div class="toolbar">
+
+            <div class="search-container">
+
+                <label for="search">
+                    Buscar transacciones
+                </label>
+
+                <input id="search" name="search" type="text"
+                    placeholder="Referencia, cuenta, descripción o administrador" [(ngModel)]="search">
+
+            </div>
+
+            <div class="filter-container">
+
+                <label for="transactionType">
+                    Tipo de movimiento
+                </label>
+
+                <select id="transactionType" name="transactionType" [(ngModel)]="selectedType">
+
+                    <option *ngFor="
+              let option of transactionTypeOptions
+            " [value]="option.value">
+
+                        {{ option.label }}
+
+                    </option>
+
+                </select>
+
+            </div>
+
+            <button type="button" class="button secondary" [disabled]="
+          !search &&
+          selectedType === 'ALL'
+        " (click)="clearFilters()">
+
+                Limpiar
+
+            </button>
+
+        </div>
+
+        <div *ngIf="loading" class="state-message">
+
+            Cargando historial de transacciones...
+
+        </div>
+
+        <div *ngIf="errorMessage" class="alert error">
+
+            {{ errorMessage }}
+
+        </div>
+
+        <div *ngIf="
+        !loading &&
+        filteredTransactions.length > 0
+      " class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Referencia</th>
+                        <th>Cuenta</th>
+                        <th>Monto</th>
+                        <th>Descripción</th>
+                        <th>Realizado por</th>
+                        <th>Fecha</th>
+
+                        <th class="actions-header">
+                            Acción
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr *ngFor="
+              let transaction of filteredTransactions;
+              trackBy: trackByTransactionId
+            ">
+
+                        <td>
+
+                            <span class="transaction-type" [class.credit]="
+                  transaction.transactionType ===
+                  'CREDIT'
+                " [class.debit]="
+                  transaction.transactionType ===
+                  'DEBIT'
+                " [class.transfer]="
+                  transaction.transactionType ===
+                  'TRANSFER'
+                ">
+
+                                <span class="type-icon">
+
+                                    {{
+                                    transaction.transactionType ===
+                                    'CREDIT'
+                                    ? '+'
+                                    : transaction.transactionType ===
+                                    'DEBIT'
+                                    ? '−'
+                                    : '⇄'
+                                    }}
+
+                                </span>
+
+                                {{
+                                getTransactionTypeLabel(
+                                transaction.transactionType
+                                )
+                                }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="reference">
+                                {{ transaction.reference }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <div *ngIf="
+                  transaction.transactionType ===
+                  'CREDIT'
+                " class="account-information">
+
+                                <span class="account-direction">
+                                    Destino
+                                </span>
+
+                                <a *ngIf="
+                    transaction.destinationAccountId
+                  " [routerLink]="[
+                    '/accounts',
+                    transaction.destinationAccountId
+                  ]" class="account-link">
+
+                                    {{
+                                    transaction
+                                    .destinationAccountNumber
+                                    }}
+
+                                </a>
+
+                            </div>
+
+                            <div *ngIf="
+                  transaction.transactionType ===
+                  'DEBIT'
+                " class="account-information">
+
+                                <span class="account-direction">
+                                    Origen
+                                </span>
+
+                                <a *ngIf="transaction.sourceAccountId" [routerLink]="[
+                    '/accounts',
+                    transaction.sourceAccountId
+                  ]" class="account-link">
+
+                                    {{
+                                    transaction.sourceAccountNumber
+                                    }}
+
+                                </a>
+
+                            </div>
+
+                            <div *ngIf="
+                  transaction.transactionType ===
+                  'TRANSFER'
+                " class="transfer-accounts">
+
+                                <a *ngIf="transaction.sourceAccountId" [routerLink]="[
+                    '/accounts',
+                    transaction.sourceAccountId
+                  ]" class="account-link">
+
+                                    {{
+                                    transaction.sourceAccountNumber
+                                    }}
+
+                                </a>
+
+                                <span class="direction-arrow">
+                                    →
+                                </span>
+
+                                <a *ngIf="
+                    transaction.destinationAccountId
+                  " [routerLink]="[
+                    '/accounts',
+                    transaction.destinationAccountId
+                  ]" class="account-link">
+
+                                    {{
+                                    transaction
+                                    .destinationAccountNumber
+                                    }}
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <span class="amount" [class.credit]="
+                  transaction.transactionType ===
+                  'CREDIT'
+                " [class.debit]="
+                  transaction.transactionType ===
+                  'DEBIT'
+                " [class.transfer]="
+                  transaction.transactionType ===
+                  'TRANSFER'
+                ">
+
+                                {{
+                                getAmountPrefix(
+                                transaction.transactionType
+                                )
+                                }}{{
+                                transaction.amount
+                                | currency:
+                                'HNL':
+                                'symbol-narrow':
+                                '1.2-2'
+                                }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="description" [class.empty-value]="
+                  !transaction.description
+                ">
+
+                                {{
+                                transaction.description ||
+                                'Sin descripción'
+                                }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="performed-by">
+                                {{ transaction.performedByName }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="transaction-date">
+
+                                {{
+                                transaction.createdAt
+                                | date:'dd/MM/yyyy'
+                                }}
+
+                            </span>
+
+                            <small class="transaction-time">
+
+                                {{
+                                transaction.createdAt
+                                | date:'HH:mm'
+                                }}
+
+                            </small>
+
+                        </td>
+
+                        <td class="actions">
+
+                            <a class="button small secondary" [routerLink]="[
+                  '/transactions',
+                  transaction.id
+                ]">
+
+                                Ver detalle
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div *ngIf="
+        !loading &&
+        !errorMessage &&
+        filteredTransactions.length === 0
+      " class="empty-state">
+
+            <div class="empty-icon">
+                ⇄
+            </div>
+
+            <h2>No se encontraron transacciones</h2>
+
+            <p>
+                No existen movimientos que coincidan con los
+                criterios seleccionados.
+            </p>
+
+            <button *ngIf="
+          search ||
+          selectedType !== 'ALL'
+        " type="button" class="button secondary" (click)="clearFilters()">
+
+                Limpiar filtros
+
+            </button>
+
+        </div>
+
+    </section>
+
 </div>

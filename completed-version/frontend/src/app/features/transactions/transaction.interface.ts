@@ -1,36 +1,47 @@
-export type TransactionStatus =
-    'PENDING' |
-    'APPROVED' |
-    'REJECTED';
+export type TransactionType =
+    | 'CREDIT'
+    | 'DEBIT'
+    | 'TRANSFER';
 
-export interface Transaction {
+export interface BankTransaction {
     id: number;
-    code: string;
-    requestDate: string;
-    status: TransactionStatus;
-    observations: string;
-    updatedAt: string;
+    reference: string;
+    transactionType: TransactionType;
+    amount: number;
 
-    registeredById: number;
-    registeredByName: string;
+    sourceAccountId: number | null;
+    sourceAccountNumber: string | null;
+    sourceBalanceBefore: number | null;
+    sourceBalanceAfter: number | null;
 
-    customerId: number;
-    customerCode: string;
-    customerFullName: string;
-    customerIdentityNumber: string;
+    destinationAccountId: number | null;
+    destinationAccountNumber: string | null;
+    destinationBalanceBefore: number | null;
+    destinationBalanceAfter: number | null;
 
+    description: string | null;
+
+    performedById: number;
+    performedByName: string;
+
+    createdAt: string;
+}
+
+export interface CreditRequest {
     accountId: number;
-    accountCode: string;
-    accountName: string;
+    amount: number;
+    description: string | null;
 }
 
-export interface CreateTransactionRequest {
-    code: string;
-    customerID: number;
-    accountID: number;    
-    observations: string;
+export interface DebitRequest {
+    accountId: number;
+    amount: number;
+    description: string | null;
 }
 
-export interface RejectTransactionRequest {
-    reason: string;
+export interface TransferRequest {
+    sourceAccountId: number;
+    destinationAccountId: number;
+    amount: number;
+    description: string | null;
 }

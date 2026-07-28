@@ -1,33 +1,434 @@
-.detail-container {
-    max-width: 750px;
-    padding: 24px;
-    background-color: white;
+:host {
+    display: block;
 }
 
-h1 {
-    margin-top: 0;
+.page-container {
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
 }
 
-.detail-row {
+.detail-card {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 28px 32px;
+    background: linear-gradient(135deg, #fff, #f8fafc);
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.operation-summary {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.operation-icon {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
     display: grid;
-    grid-template-columns: 190px 1fr;
-    padding: 12px 0;
-    border-bottom: 1px solid #ddd;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 27px;
+    font-weight: 700;
 }
 
-.button {
-    display: inline-block;
-    margin-top: 20px;
-    padding: 10px 16px;
-    border-radius: 4px;
-    color: white;
+.credit .operation-icon {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.debit .operation-icon {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.transfer .operation-icon {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.section-label,
+.field-label,
+.account-role,
+.amount-label {
+    display: block;
+    color: #6b7280;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.section-label {
+    margin-bottom: 4px;
+    color: #2563eb;
+}
+
+.detail-header h1 {
+    margin: 0;
+    color: #111827;
+    font-size: 27px;
+}
+
+.detail-header p {
+    margin: 6px 0 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.header-date {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.header-date span,
+.header-date small {
+    color: #6b7280;
+    font-size: 11px;
+}
+
+.header-date strong {
+    margin: 4px 0;
+    color: #111827;
+    font-size: 15px;
+}
+
+.amount-section {
+    padding: 25px 32px;
+    color: #fff;
+}
+
+.credit .amount-section {
+    background: linear-gradient(135deg, #166534, #15803d);
+}
+
+.debit .amount-section {
+    background: linear-gradient(135deg, #991b1b, #b91c1c);
+}
+
+.transfer .amount-section {
+    background: linear-gradient(135deg, #1e40af, #2563eb);
+}
+
+.amount-section .amount-label {
+    margin-bottom: 5px;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.amount-value {
+    font-size: 32px;
+    line-height: 1.2;
+}
+
+.currency-label {
+    margin-left: 8px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.detail-section {
+    padding: 28px 32px;
+}
+
+.detail-section+.detail-section {
+    border-top: 1px solid #e5e7eb;
+}
+
+.accounts-section {
+    background: #f8fafc;
+}
+
+.section-heading {
+    margin-bottom: 19px;
+}
+
+.section-heading h2 {
+    margin: 0;
+    color: #111827;
+    font-size: 17px;
+}
+
+.section-heading p {
+    margin: 5px 0 0;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.detail-field {
+    min-width: 0;
+    padding: 15px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.detail-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.field-value {
+    overflow-wrap: anywhere;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.field-secondary {
+    color: #6b7280;
+    font-size: 11px;
+}
+
+.reference,
+.account-number {
+    font-family: Consolas, 'Courier New', monospace;
+}
+
+.reference {
+    color: #1d4ed8;
+    font-size: 13px;
+}
+
+.accounts-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+}
+
+.accounts-flow.single-account {
+    max-width: 520px;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.account-card {
+    min-width: 0;
+    padding: 19px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+}
+
+.account-card.source {
+    border-top: 3px solid #dc2626;
+}
+
+.account-card.destination {
+    border-top: 3px solid #16a34a;
+}
+
+.account-number {
+    display: block;
+    margin: 6px 0 16px;
+    overflow-wrap: anywhere;
+    color: #1d4ed8;
+    font-size: 16px;
+    font-weight: 700;
     text-decoration: none;
 }
 
-.button.secondary {
-    background-color: #6b7280;
+.account-number:hover,
+.account-action:hover {
+    text-decoration: underline;
 }
 
-.error {
+.balance-details {
+    border-top: 1px solid #e5e7eb;
+}
+
+.balance-row,
+.balance-change {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 13px;
+}
+
+.balance-row+.balance-row,
+.balance-row+.balance-change,
+.balance-change+.balance-row {
+    border-top: 1px solid #f1f5f9;
+}
+
+.balance-row span,
+.balance-change span {
+    color: #6b7280;
+}
+
+.balance-row.result strong {
+    color: #111827;
+}
+
+.debit-change strong {
     color: #b91c1c;
+}
+
+.credit-change strong {
+    color: #166534;
+}
+
+.account-action {
+    display: inline-block;
+    margin-top: 10px;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.flow-arrow {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.description-box {
+    padding: 17px;
+    color: #374151;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.empty-value {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+.detail-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 20px 32px;
+    background: #f8fafc;
+    border-top: 1px solid #e5e7eb;
+}
+
+.button {
+    min-height: 42px;
+    padding: 10px 18px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.button.primary {
+    background: #2563eb;
+    color: #fff;
+}
+
+.button.primary:hover {
+    background: #1d4ed8;
+}
+
+.button.secondary {
+    background: #fff;
+    border-color: #d1d5db;
+    color: #374151;
+}
+
+.button.secondary:hover {
+    background: #f3f4f6;
+}
+
+.state-card,
+.alert {
+    padding: 15px 17px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.state-card {
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    color: #1e40af;
+}
+
+.alert.error {
+    margin-bottom: 16px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+@media (max-width: 720px) {
+
+    .detail-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 22px;
+    }
+
+    .header-date {
+        align-items: flex-start;
+    }
+
+    .amount-section,
+    .detail-section {
+        padding: 22px;
+    }
+
+    .details-grid,
+    .accounts-flow {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-field.full-width {
+        grid-column: auto;
+    }
+
+    .flow-arrow {
+        margin: 0 auto;
+        transform: rotate(90deg);
+    }
+
+    .detail-actions {
+        flex-direction: column-reverse;
+        padding: 18px 22px;
+    }
+
+    .detail-actions .button {
+        width: 100%;
+        box-sizing: border-box;
+    }
 }
