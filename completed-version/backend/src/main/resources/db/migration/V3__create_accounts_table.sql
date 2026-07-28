@@ -13,7 +13,7 @@ CREATE TABLE accounts(
 	updated_at			TIMESTAMPTZ,
 	
 	CONSTRAINT fk_account_customer
-		FOREIGN KEY(custumer_id)
+		FOREIGN KEY(customer_id)
 		REFERENCES customers(id)
 		ON UPDATE RESTRICT
 		ON DELETE RESTRICT,
@@ -25,7 +25,7 @@ CREATE TABLE accounts(
 		CHECK(account_type IN ('SAVINGS', 'CHECKING')),
 		
 	CONSTRAINT chk_account_balance
-		CHECK(balance > 0),
+		CHECK(balance >= 0),
 		
 	CONSTRAINT chk_account_currency
 		CHECK(currency IN ('HNL'))

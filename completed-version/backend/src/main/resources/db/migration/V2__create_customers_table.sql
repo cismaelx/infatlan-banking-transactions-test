@@ -13,7 +13,7 @@ CREATE TABLE customers(
 	updated_at			TIMESTAMPTZ,
 	
 	CONSTRAINT chk_customer_code
-		CHECK(cod ~ '^[A-Z]{3}-[0-9]{4}$'),
+		CHECK(code ~ '^[A-Z]{3}-[0-9]{4}$'),
 		
 	CONSTRAINT chk_customer_identity
 		CHECK(identity_number ~ '^[0-9]{4}-[0-9]{4}-[0-9]{5}$')

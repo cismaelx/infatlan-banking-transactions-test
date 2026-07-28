@@ -5,8 +5,8 @@ CREATE TABLE bank_transactions(
 	transaction_type			VARCHAR(20) NOT NULL,
 	amount						NUMERIC(19, 2) NOT NULL,
 	
-	source_account_id			NUMERIC(19, 2) NOT NULL,
-	destination_account_id		NUMERIC(19, 2) NOT NULL,
+	source_account_id			BIGINT,
+	destination_account_id		BIGINT,
 	
 	source_balance_before		NUMERIC(19, 2),
 	source_balance_after		NUMERIC(19, 2),
@@ -14,7 +14,7 @@ CREATE TABLE bank_transactions(
 	destination_balance_before	NUMERIC(19, 2),
 	destination_balance_after	NUMERIC(19, 2),
 	
-	decription					VARCHAR(500),
+	description					VARCHAR(500),
 	performed_by				BIGINT NOT NULL,
 	created_at					TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 	
@@ -37,7 +37,7 @@ CREATE TABLE bank_transactions(
 		ON DELETE RESTRICT,
 		
 	CONSTRAINT chk_transaction_type
-		CHECK(transaction_type IN('CREDIT', 'DEBIT', 'TRANSFER')),
+		CHECK(transaction_type IN ('CREDIT', 'DEBIT', 'TRANSFER')),
 		
 	CONSTRAINT chk_transaction_amount
 		CHECK(amount > 0),
@@ -51,16 +51,16 @@ CREATE TABLE bank_transactions(
 );
 
 CREATE INDEX idx_transaction_source_account
-IN bank_transactions(source_account_id);
+ON bank_transactions(source_account_id);
 
 CREATE INDEX idx_transaction_destination_account
-IN bank_transactions(destination_account_id);
+ON bank_transactions(destination_account_id);
 
 CREATE INDEX idx_transaction_performed_by
-IN bank_transactions(performed_by);
+ON bank_transactions(performed_by);
 
 CREATE INDEX idx_transaction_created_at
-IN bank_transactions(created_at);
+ON bank_transactions(created_at);
 
 CREATE INDEX idx_transaction_type
-IN bank_transactions(transaction_type);
+ON bank_transactions(transaction_type);

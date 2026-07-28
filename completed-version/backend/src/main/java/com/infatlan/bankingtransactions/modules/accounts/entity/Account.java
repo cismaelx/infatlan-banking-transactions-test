@@ -56,7 +56,7 @@ public class Account {
 	private BigDecimal balance;
 	
 	@Enumerated(EnumType.STRING)
-	@Column(name = "account_currency", nullable = false, length = 3)
+	@Column(nullable = false, length = 3)
 	private AccountCurrency currency;
 	
 	@Column(length = 250)
@@ -65,9 +65,6 @@ public class Account {
 	@Column(nullable = false)
 	private Boolean active;
 
-	@Column(nullable = false, unique = true, length = 8)
-	private String code;
-	
 	@CreationTimestamp
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private LocalDateTime createdAt;

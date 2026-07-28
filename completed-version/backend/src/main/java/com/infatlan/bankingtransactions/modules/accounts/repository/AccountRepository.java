@@ -27,7 +27,7 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
 	@Query(
 			"SELECT account"
 			+ " FROM Account account"
-			+ "WHERE account.id = :id"
+			+ " WHERE account.id = :id"
 	)
 	Optional<Account> findByIdWithCustomer(@Param("id") Long id);
 	

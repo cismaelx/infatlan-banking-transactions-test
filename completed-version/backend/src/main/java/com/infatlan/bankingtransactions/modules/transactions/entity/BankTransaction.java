@@ -71,7 +71,7 @@ public class BankTransaction {
 	private String description;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "created_at")
+	@JoinColumn(name = "performed_by")
 	private Administrator performedBy;
 	
 	@CreationTimestamp

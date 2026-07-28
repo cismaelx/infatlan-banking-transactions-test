@@ -58,7 +58,7 @@ public class Customer {
 	
 	@UpdateTimestamp
 	@Column(name = "updated_at")
-	private LocalDateTime updated_at;
+	private LocalDateTime updatedAt;
 	
 	@PrePersist
 	protected void prePersist() {
