@@ -57,7 +57,7 @@ public class Account {
 	
 	@Enumerated(EnumType.STRING)
 	@Column(name = "account_currency", nullable = false, length = 3)
-	private AccountCurrency accountCurrency;
+	private AccountCurrency currency;
 	
 	@Column(length = 250)
 	private String description;
@@ -74,15 +74,15 @@ public class Account {
 	
 	@UpdateTimestamp
 	@Column(name = "updated_at")
-	private LocalDateTime updated_at;
+	private LocalDateTime updatedAt;
 	
 	@PrePersist
 	protected void prePersist() {
 		if(balance == null)
 			balance = BigDecimal.ZERO;
 		
-		if(accountCurrency == null)
-			accountCurrency = AccountCurrency.HNL;
+		if(currency == null)
+			currency = AccountCurrency.HNL;
 		
 		if(active == null)
 			active = true;
