@@ -3,12 +3,12 @@ server:
 
 spring:
     application:
-        name: banking-requests
+        name: banking-transactions
 
     datasource:
-        url: jdbc:postgresql://localhost:5432/infatlan_db
-        username: skyfall_phanttom
-        password: 'AGKronosEO1626$Skyfall'
+        url: jdbc:postgresql://localhost:5432/infatlan_banking_db
+        username: postgres
+        password: 'AGKronosEO1626$Postgres'
         driver-class-name: org.postgresql.Driver        
 
     jpa:
