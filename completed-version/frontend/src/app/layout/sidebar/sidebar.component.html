@@ -1,1 +1,51 @@
-<p>sidebar works!</p>
+<aside class="sidebar">
+    <nav class="navigation">
+
+        <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+            Inicio
+        </a>
+
+        <section class="menu-section">
+            <span class="menu-title">
+                Administración
+            </span>
+
+            <a routerLink="/customers" routerLinkActive="active">
+                Clientes
+            </a>
+
+            <a routerLink="/accounts" routerLinkActive="active">
+                Cuentas
+            </a>
+        </section>
+
+        <section class="menu-section">
+            <span class="menu-title">
+                Operaciones
+            </span>
+
+            <a routerLink="/transactions/credit" routerLinkActive="active">
+                Crédito
+            </a>
+
+            <a routerLink="/transactions/debit" routerLinkActive="active">
+                Débito
+            </a>
+
+            <a routerLink="/transactions/transfer" routerLinkActive="active">
+                Transferencia
+            </a>
+        </section>
+
+        <section class="menu-section">
+            <span class="menu-title">
+                Movimientos
+            </span>
+
+            <a routerLink="/transactions/history" routerLinkActive="active">
+                Historial
+            </a>
+        </section>
+
+    </nav>
+</aside>

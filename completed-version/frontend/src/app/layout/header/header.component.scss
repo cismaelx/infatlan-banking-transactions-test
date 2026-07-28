@@ -1,0 +1,24 @@
+.app-header {
+    min-height: 64px;
+    padding: 10px 24px;
+
+    display: flex;
+    align-items: center;
+
+    background-color: #1f2937;
+    color: white;
+}
+
+.app-header h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.app-header span {
+    display: block;
+    margin-top: 3px;
+
+    font-size: 13px;
+    color: #d1d5db;
+}

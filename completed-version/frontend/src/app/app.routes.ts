@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 
 export const routes: Routes = [
@@ -42,6 +43,15 @@ export const routes: Routes = [
                             )
                     },
                     {
+                        path: ':id/edit',
+                        loadComponent: () =>
+                            import(
+                                './features/customers/customer-form/customer-form.component'
+                            ).then(
+                                component => component.CustomerFormComponent
+                            )
+                    },
+                    {
                         path: ':id',
                         loadComponent: () =>
                             import(
@@ -65,6 +75,24 @@ export const routes: Routes = [
                             )
                     },
                     {
+                        path: 'new',
+                        loadComponent: () =>
+                            import(
+                                './features/accounts/account-form/account-form.component'
+                            ).then(
+                                component => component.AccountFormComponent
+                            )
+                    },
+                    {
+                        path: ':id/edit',
+                        loadComponent: () =>
+                            import(
+                                './features/accounts/account-form/account-form.component'
+                            ).then(
+                                component => component.AccountFormComponent
+                            )
+                    },
+                    {
                         path: ':id',
                         loadComponent: () =>
                             import(
@@ -80,20 +108,43 @@ export const routes: Routes = [
                 children: [
                     {
                         path: '',
+                        redirectTo: 'history',
+                        pathMatch: 'full'
+                    },
+                    {
+                        path: 'credit',
                         loadComponent: () =>
                             import(
-                                './features/transactions/transaction-list/transaction-list.component'
+                                './features/transactions/credit-form/credit-form.component'
                             ).then(
-                                component => component.TransactionListComponent
+                                component => component.CreditFormComponent
                             )
                     },
                     {
-                        path: 'new',
+                        path: 'debit',
                         loadComponent: () =>
                             import(
-                                './features/transactions/transaction-form/transaction-form.component'
+                                './features/transactions/debit-form/debit-form.component'
                             ).then(
-                                component => component.TransactionFormComponent
+                                component => component.DebitFormComponent
+                            )
+                    },
+                    {
+                        path: 'transfer',
+                        loadComponent: () =>
+                            import(
+                                './features/transactions/transfer-form/transfer-form.component'
+                            ).then(
+                                component => component.TransferFormComponent
+                            )
+                    },
+                    {
+                        path: 'history',
+                        loadComponent: () =>
+                            import(
+                                './features/transactions/transaction-history/transaction-history.component'
+                            ).then(
+                                component => component.TransactionHistoryComponent
                             )
                     },
                     {

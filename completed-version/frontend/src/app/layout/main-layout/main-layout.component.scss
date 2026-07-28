@@ -3,48 +3,13 @@
     background-color: #f4f4f4;
 }
 
-.header {
-    height: 60px;
-    padding: 0 20px;
-    display: flex;
-    align-items: center;
-    background-color: #1f2937;
-    color: white;
-    font-size: 18px;
-    font-weight: bold;
-}
-
 .layout-body {
     display: flex;
-    min-height: calc(100vh - 60px);
-}
-
-.sidebar {
-    width: 220px;
-    padding: 20px;
-    background-color: white;
-    border-right: 1px solid #ddd;
+    min-height: calc(100vh - 64px);
 }
 
 .content {
     flex: 1;
+    min-width: 0;
     padding: 24px;
-}
-
-.sidebar nav {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.sidebar a {
-    padding: 10px;
-    border-radius: 4px;
-    color: #333;
-    text-decoration: none;
-}
-
-.sidebar a:hover,
-.sidebar a.active {
-    background-color: #e5e7eb;
 }
