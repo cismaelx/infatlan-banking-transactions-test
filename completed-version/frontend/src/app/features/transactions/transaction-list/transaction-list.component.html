@@ -1,0 +1,98 @@
+<div class="page-header">
+    <div>
+        <h1>Transacciones</h1>
+        <p>
+            Solicitudes de cuentas bancarias registradas.
+        </p>
+    </div>
+
+    <a routerLink="/transactions/new" class="button primary">
+        Nueva transacción
+    </a>
+</div>
+
+<div class="search-form">
+    <input type="text" placeholder="Buscar por código, cliente o cuenta" [(ngModel)]="search">
+
+    <button type="button" class="button secondary" (click)="clearSearch()">
+        Limpiar
+    </button>
+</div>
+
+<p *ngIf="loading" class="message">
+    Cargando transacciones...
+</p>
+
+<p *ngIf="errorMessage" class="message error">
+    {{ errorMessage }}
+</p>
+
+<table *ngIf="
+    !loading &&
+    filteredTransactions.length > 0
+  ">
+
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Cliente</th>
+            <th>Cuenta</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr *ngFor="let transaction of filteredTransactions">
+            <td>{{ transaction.code }}</td>
+
+            <td>
+                {{ transaction.customerCode }} -
+                {{ transaction.customerFullName }}
+            </td>
+
+            <td>
+                {{ transaction.accountCode }} -
+                {{ transaction.accountName }}
+            </td>
+
+            <td>
+                {{ transaction.requestDate | date:'dd/MM/yyyy HH:mm' }}
+            </td>
+
+            <td>
+                <span class="status" [class.pending]="transaction.status === 'PENDING'"
+                    [class.approved]="transaction.status === 'APPROVED'"
+                    [class.rejected]="transaction.status === 'REJECTED'">
+
+                    {{ getStatusName(transaction.status) }}
+                </span>
+            </td>
+
+            <td class="actions">
+                <a [routerLink]="['/transactions', transaction.id]" class="button">
+                    Ver
+                </a>
+
+                <button type="button" class="button success" *ngIf="transaction.status === 'PENDING'"
+                    (click)="approve(transaction)">
+                    Aprobar
+                </button>
+
+                <button type="button" class="button danger" *ngIf="transaction.status === 'PENDING'"
+                    (click)="reject(transaction)">
+                    Rechazar
+                </button>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<p *ngIf="
+    !loading &&
+    !errorMessage &&
+    filteredTransactions.length === 0
+  " class="message">
+    No se encontraron transacciones.
+</p>

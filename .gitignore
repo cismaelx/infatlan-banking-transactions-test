@@ -1,0 +1,36 @@
+# Eclipse / STS
+.metadata/
+.settings/
+.classpath
+.project
+.factorypath
+.apt_generated/
+.sts4-cache/
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.log
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+*.code-workspace
+
+# IntelliJ / VS Code
+.idea/
+.vscode/
+
+# Environment
+.env
+*.env
+!.env.example
+
+# Operating system
+.DS_Store
+Thumbs.db
