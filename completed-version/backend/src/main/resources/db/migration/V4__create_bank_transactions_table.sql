@@ -8,8 +8,11 @@ CREATE TABLE bank_transactions(
 	source_account_id			NUMERIC(19, 2) NOT NULL,
 	destination_account_id		NUMERIC(19, 2) NOT NULL,
 	
-	source_balance_before		NUMERIC(19, 2) NOT NULL,
-	destination_balance_before	NUMERIC(19, 2) NOT NULL,
+	source_balance_before		NUMERIC(19, 2),
+	source_balance_after		NUMERIC(19, 2),
+	
+	destination_balance_before	NUMERIC(19, 2),
+	destination_balance_after	NUMERIC(19, 2),
 	
 	decription					VARCHAR(500),
 	performed_by				BIGINT NOT NULL,
