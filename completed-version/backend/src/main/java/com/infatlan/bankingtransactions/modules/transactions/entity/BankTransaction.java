@@ -1,5 +1,6 @@
 package com.infatlan.bankingtransactions.modules.transactions.entity;
 
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -42,7 +43,7 @@ public class BankTransaction {
 	
 	@Enumerated(EnumType.STRING)
 	@Column(name = "transaction_type", nullable = false, length = 20)
-	private TransactionType trasactionType;
+	private TransactionType transactionType;
 	
 	@Column(nullable = false, precision = 19, scale = 2)
 	private BigDecimal amount;
@@ -62,10 +63,10 @@ public class BankTransaction {
 	private BigDecimal sourceBalanceAfter;
 	
 	@Column(name = "destination_balance_before", precision = 19, scale = 2)
-	private BigDecimal destinationBalaceBefore;
+	private BigDecimal destinationBalanceBefore;
 	
 	@Column(name = "destination_balance_after", precision = 19, scale = 2)
-	private BigDecimal destinationBalaceAfer;
+	private BigDecimal destinationBalanceAfter;
 	
 	@Column(length = 500)
 	private String description;
