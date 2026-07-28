@@ -65,3 +65,38 @@ El sistema permite administrar las siguientes operaciones:
 * Consultar el historial de transacciones.
 * Consultar el detalle de una transacción.
 * Registrar saldos anteriores y posteriores a cada operación.
+
+## Ejecución con Docker Compose
+
+### Requisitos
+
+Para levantar el proyecto únicamente necesitamos tener instalado:
+
+* Docker
+* Docker Compose
+
+### Levantar el proyecto
+
+Desde la carpeta raíz del proyecto, donde se encuentra el archivo `docker-compose.yml`, ejecutamos:
+
+```bash
+docker compose up --build
+```
+
+Este comando construirá e iniciará automáticamente:
+
+* La base de datos PostgreSQL
+* El backend de Spring Boot
+* El frontend de Angular
+
+Una vez iniciados los contenedores, podemos acceder a la aplicación desde:
+
+```text
+http://localhost:4200
+```
+
+El backend estará disponible en:
+
+```text
+http://localhost:8081
+```
