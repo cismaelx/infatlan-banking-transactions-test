@@ -1,28 +1,28 @@
 server:
-    port: 8081
+  port: ${SERVER_PORT:8081}
 
 spring:
-    application:
-        name: banking-transactions
+  application:
+    name: banking-transactions
 
-    datasource:
-        url: jdbc:postgresql://localhost:5432/infatlan_banking_db
-        username: postgres
-        password: 'AGKronosEO1626$Postgres'
-        driver-class-name: org.postgresql.Driver        
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/infatlan_banking_db}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
 
-    jpa:
-        hibernate:
-            ddl-auto: validate
-        show-sql: true
-        open-in-view: false
-        properties:
-            hibernate:
-                format_sql: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: ${SPRING_JPA_SHOW_SQL:true}
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
 
-    flyway:
-        enabled: true
-        locations: classpath:db/migration
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
 
 app:
-  default-administrator-id: 1
+  default-administrator-id: ${APP_DEFAULT_ADMINISTRATOR_ID:1}

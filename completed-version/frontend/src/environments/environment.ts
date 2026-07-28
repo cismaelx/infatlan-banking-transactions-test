@@ -1,4 +1,4 @@
 export const environment = {
-    production: false,
-    apiUrl: 'http://localhost:8081/banking-transactions',
+    production: true,
+    apiUrl: '/api/banking-transactions',
 };

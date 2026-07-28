@@ -34,3 +34,7 @@ coverage/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Docker environment variables
+**/.env
+!**/.env.example

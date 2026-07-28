@@ -1,0 +1,78 @@
+name: infatlan-banking
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: infatlan-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    image: infatlan-banking-backend:1.0
+    container_name: infatlan-backend
+    restart: unless-stopped
+
+    environment:
+      SERVER_PORT: 8081
+
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+
+      SPRING_JPA_SHOW_SQL: "false"
+      APP_DEFAULT_ADMINISTRATOR_ID: 1
+
+    ports:
+      - "${BACKEND_PORT:-8081}:8081"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    image: infatlan-banking-frontend:1.0
+    container_name: infatlan-frontend
+    restart: unless-stopped
+
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+
+    depends_on:
+      - backend
+
+
+volumes:
+  postgres_data:
+    name: infatlan-postgres-data
