@@ -1,68 +1,224 @@
-<div class="form-container">
-    <h1>Nuevo cliente</h1>
+<div class="page-container">
 
-    <p *ngIf="errorMessage" class="error">
-        {{ errorMessage }}
-    </p>
+    <section class="form-card">
 
-    <form #customerForm="ngForm" (ngSubmit)="save(customerForm)">
+        <header class="form-header">
 
-        <div class="form-group">
-            <label for="code">Código</label>
+            <div class="form-icon">
+                {{ isEditMode ? '✎' : '+' }}
+            </div>
 
-            <input id="code" name="code" type="text" required maxlength="8" pattern="^[A-Z]{3}-[0-9]{4}$"
-                placeholder="CLI-0123" [ngModel]="customer.code" (ngModelChange)="customer.code = $event.toUpperCase()">
+            <div>
+                <span class="section-label">
+                    Administración de clientes
+                </span>
 
-            <small *ngIf="
-          customerForm.controls['code']?.touched &&
-          customerForm.controls['code']?.invalid
-        ">
-                El código debe tener el formato CLI-0123.
-            </small>
+                <h1>
+                    {{
+                    isEditMode
+                    ? 'Editar cliente'
+                    : 'Nuevo cliente'
+                    }}
+                </h1>
+
+                <p>
+                    {{
+                    isEditMode
+                    ? 'Actualice la información general del cliente.'
+                    : 'Complete los datos para registrar un nuevo cliente.'
+                    }}
+                </p>
+            </div>
+
+        </header>
+
+        <div *ngIf="loading" class="state-message">
+            Cargando información del cliente...
         </div>
 
-        <div class="form-group">
-            <label for="identityNumber">
-                Número de identidad
-            </label>
-
-            <input id="identityNumber" name="identityNumber" type="text" required [(ngModel)]="customer.identityNumber">
+        <div *ngIf="errorMessage" class="alert error">
+            {{ errorMessage }}
         </div>
 
-        <div class="form-group">
-            <label for="fullName">Nombre completo</label>
+        <form *ngIf="!loading" #customerForm="ngForm" (ngSubmit)="save(customerForm)">
 
-            <input id="fullName" name="fullName" type="text" required [(ngModel)]="customer.fullName">
-        </div>
+            <div class="form-body">
 
-        <div class="form-group">
-            <label for="phoneNumber">Teléfono</label>
+                <div class="form-grid">
 
-            <input id="phoneNumber" name="phoneNumber" type="text" required [(ngModel)]="customer.phoneNumber">
-        </div>
+                    <div class="form-group">
 
-        <div class="form-group">
-            <label for="email">Correo electrónico</label>
+                        <label for="code">
+                            Código
+                            <span *ngIf="!isEditMode" class="required">
+                                *
+                            </span>
+                        </label>
 
-            <input id="email" name="email" type="email" required [(ngModel)]="customer.email">
-        </div>
+                        <input #code="ngModel" id="code" name="code" type="text" required maxlength="8"
+                            pattern="^[A-Za-z]{3}-[0-9]{4}$" placeholder="CLI-0001" [disabled]="isEditMode"
+                            [class.invalid]="
+                !isEditMode &&
+                code.touched &&
+                code.invalid
+              " [ngModel]="customer.code" (ngModelChange)="
+                customer.code = $event.toUpperCase()
+              ">
 
-        <div class="form-group">
-            <label for="address">Dirección</label>
+                        <small *ngIf="isEditMode" class="field-help">
+                            El código no puede modificarse.
+                        </small>
 
-            <textarea id="address" name="address" rows="3" required [(ngModel)]="customer.address">
-      </textarea>
-        </div>
+                        <small *ngIf="
+                !isEditMode &&
+                code.touched &&
+                code.invalid
+              " class="validation-error">
+                            Utilice el formato AAA-0000.
+                        </small>
 
-        <div class="form-actions">
-            <a routerLink="/customers" class="button secondary">
-                Cancelar
-            </a>
+                    </div>
 
-            <button type="submit" class="button primary" [disabled]="saving">
+                    <div class="form-group">
 
-                {{ saving ? 'Guardando...' : 'Guardar' }}
-            </button>
-        </div>
-    </form>
+                        <label for="identityNumber">
+                            Número de identidad
+                            <span class="required">*</span>
+                        </label>
+
+                        <input #identityNumber="ngModel" id="identityNumber" name="identityNumber" type="text" required
+                            maxlength="15" pattern="^[0-9]{4}-[0-9]{4}-[0-9]{5}$" placeholder="0801-1997-00001"
+                            [class.invalid]="
+                identityNumber.touched &&
+                identityNumber.invalid
+              " [(ngModel)]="customer.identityNumber">
+
+                        <small *ngIf="
+                identityNumber.touched &&
+                identityNumber.invalid
+              " class="validation-error">
+                            Utilice el formato 0000-0000-00000.
+                        </small>
+
+                    </div>
+
+                    <div class="form-group full-width">
+
+                        <label for="fullName">
+                            Nombre completo
+                            <span class="required">*</span>
+                        </label>
+
+                        <input #fullName="ngModel" id="fullName" name="fullName" type="text" required minlength="10"
+                            maxlength="150" placeholder="Nombre completo del cliente" [class.invalid]="
+                fullName.touched &&
+                fullName.invalid
+              " [(ngModel)]="customer.fullName">
+
+                        <small *ngIf="
+                fullName.touched &&
+                fullName.invalid
+              " class="validation-error">
+                            El nombre debe contener entre 10 y 150
+                            caracteres.
+                        </small>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="phoneNumber">
+                            Teléfono
+                        </label>
+
+                        <input #phoneNumber="ngModel" id="phoneNumber" name="phoneNumber" type="text" maxlength="15"
+                            placeholder="9999-9999" [class.invalid]="
+                phoneNumber.touched &&
+                phoneNumber.invalid
+              " [(ngModel)]="customer.phoneNumber">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="email">
+                            Correo electrónico
+                        </label>
+
+                        <input #email="ngModel" id="email" name="email" type="email" maxlength="150"
+                            placeholder="cliente@correo.com" [class.invalid]="
+                email.touched &&
+                email.invalid
+              " [(ngModel)]="customer.email">
+
+                        <small *ngIf="
+                email.touched &&
+                email.invalid
+              " class="validation-error">
+                            Ingrese un correo electrónico válido.
+                        </small>
+
+                    </div>
+
+                    <div class="form-group full-width">
+
+                        <label for="address">
+                            Dirección
+                        </label>
+
+                        <textarea #address="ngModel" id="address" name="address" rows="4" maxlength="250"
+                            placeholder="Dirección completa del cliente" [class.invalid]="
+                address.touched &&
+                address.invalid
+              " [(ngModel)]="customer.address">
+            </textarea>
+
+                        <div class="field-footer">
+
+                            <small class="field-help">
+                                Este campo es opcional.
+                            </small>
+
+                            <small class="character-counter">
+                                {{ customer.address.length }}/250
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <footer class="form-actions">
+
+                <a class="button secondary" [routerLink]="
+            isEditMode && customerId
+              ? ['/customers', customerId]
+              : ['/customers']
+          ">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="button primary" [disabled]="saving">
+
+                    {{
+                    saving
+                    ? 'Guardando...'
+                    : (
+                    isEditMode
+                    ? 'Actualizar cliente'
+                    : 'Guardar cliente'
+                    )
+                    }}
+
+                </button>
+
+            </footer>
+
+        </form>
+
+    </section>
+
 </div>

@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 
 import { Customer } from '../customer.interface';
 import { CustomerService } from '../customer.service';
+import { getApiErrorMessage } from '../../../core/utils/http-error.util';
 
 @Component({
   selector: 'app-customer-list',
@@ -15,17 +16,20 @@ import { CustomerService } from '../customer.service';
     RouterLink
   ],
   templateUrl: './customer-list.component.html',
-  styleUrls: ['./customer-list.component.scss']
+  styleUrl: './customer-list.component.scss'
 })
 export class CustomerListComponent implements OnInit {
 
   customers: Customer[] = [];
+
   search = '';
   loading = false;
   errorMessage = '';
 
+  deactivatingCustomerId: number | null = null;
+
   constructor(
-    private customerService: CustomerService
+    private readonly customerService: CustomerService
   ) {
   }
 
@@ -37,18 +41,22 @@ export class CustomerListComponent implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
-    this.customerService.getAll(this.search).subscribe({
-      next: response => {
-        this.customers = response;
-        this.loading = false;
-      },
-      error: error => {
-        console.error(error);
-        this.errorMessage =
-          'No se pudieron cargar los clientes.';
-        this.loading = false;
-      }
-    });
+    this.customerService
+      .getAll(this.search)
+      .subscribe({
+        next: customers => {
+          this.customers = customers;
+          this.loading = false;
+        },
+        error: error => {
+          this.errorMessage = getApiErrorMessage(
+            error,
+            'No se pudieron cargar los clientes.'
+          );
+
+          this.loading = false;
+        }
+      });
   }
 
   clearSearch(): void {
@@ -64,17 +72,24 @@ export class CustomerListComponent implements OnInit {
     if (!confirmed)
       return;
 
+    this.errorMessage = '';
+    this.deactivatingCustomerId = customer.id;
+
     this.customerService
       .deactivate(customer.id)
       .subscribe({
         next: () => {
+          this.deactivatingCustomerId = null;
           this.loadCustomers();
         },
         error: error => {
-          console.error(error);
-          alert('No se pudo dar de baja al cliente.');
+          this.errorMessage = getApiErrorMessage(
+            error,
+            'No se pudo dar de baja al cliente.'
+          );
+
+          this.deactivatingCustomerId = null;
         }
       });
   }
-  
 }

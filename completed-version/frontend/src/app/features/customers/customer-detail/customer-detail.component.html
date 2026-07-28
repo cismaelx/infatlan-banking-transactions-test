@@ -1,60 +1,257 @@
-<p *ngIf="loading">
-    Cargando cliente...
-</p>
+<div class="page-container">
 
-<p *ngIf="errorMessage" class="error">
-    {{ errorMessage }}
-</p>
+    <div *ngIf="loading" class="state-card">
 
-<div *ngIf="customer" class="detail-container">
+        Cargando información del cliente...
 
-    <h1>Detalle del cliente</h1>
-
-    <div class="detail-row">
-        <strong>Código:</strong>
-        <span>{{ customer.code }}</span>
     </div>
 
-    <div class="detail-row">
-        <strong>Identidad:</strong>
-        <span>{{ customer.identityNumber }}</span>
+    <div *ngIf="errorMessage" class="alert error">
+
+        {{ errorMessage }}
+
     </div>
 
-    <div class="detail-row">
-        <strong>Nombre:</strong>
-        <span>{{ customer.fullName }}</span>
-    </div>
+    <section *ngIf="customer && !loading" class="detail-card">
 
-    <div class="detail-row">
-        <strong>Teléfono:</strong>
-        <span>{{ customer.phoneNumber }}</span>
-    </div>
+        <header class="detail-header">
 
-    <div class="detail-row">
-        <strong>Correo:</strong>
-        <span>{{ customer.email }}</span>
-    </div>
+            <div class="customer-summary">
 
-    <div class="detail-row">
-        <strong>Dirección:</strong>
-        <span>{{ customer.address }}</span>
-    </div>
+                <div class="customer-avatar">
+                    {{ customer.fullName.charAt(0).toUpperCase() }}
+                </div>
 
-    <div class="detail-row">
-        <strong>Fecha de registro:</strong>
-        <span>
-            {{ customer.registrationDate | date:'dd/MM/yyyy' }}
-        </span>
-    </div>
+                <div>
 
-    <div class="detail-row">
-        <strong>Estado:</strong>
-        <span>
-            {{ customer.active ? 'Activo' : 'Inactivo' }}
-        </span>
-    </div>
+                    <span class="section-label">
+                        Información del cliente
+                    </span>
 
-    <a routerLink="/customers" class="button secondary">
-        Regresar
-    </a>
+                    <h1>Detalle del cliente</h1>
+
+                    <p>
+                        {{ customer.fullName }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span class="status" [class.active]="customer.active" [class.inactive]="!customer.active">
+
+                <span class="status-dot"></span>
+
+                {{ customer.active ? 'Activo' : 'Inactivo' }}
+
+            </span>
+
+        </header>
+
+        <div class="detail-content">
+
+            <section class="detail-section">
+
+                <div class="section-heading">
+
+                    <div>
+
+                        <h2>Información personal</h2>
+
+                        <p>
+                            Datos generales registrados para el cliente.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="details-grid">
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Código de cliente
+                        </span>
+
+                        <span class="field-value code-value">
+                            {{ customer.code }}
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Número de identidad
+                        </span>
+
+                        <span class="field-value">
+                            {{ customer.identityNumber }}
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field full-width">
+
+                        <span class="field-label">
+                            Nombre completo
+                        </span>
+
+                        <span class="field-value">
+                            {{ customer.fullName }}
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Teléfono
+                        </span>
+
+                        <span class="field-value" [class.empty-value]="!customer.phoneNumber">
+
+                            {{
+                            customer.phoneNumber ||
+                            'No registrado'
+                            }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Correo electrónico
+                        </span>
+
+                        <span class="field-value" [class.empty-value]="!customer.email">
+
+                            {{
+                            customer.email ||
+                            'No registrado'
+                            }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field full-width">
+
+                        <span class="field-label">
+                            Dirección
+                        </span>
+
+                        <span class="field-value" [class.empty-value]="!customer.address">
+
+                            {{
+                            customer.address ||
+                            'No registrada'
+                            }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="detail-section audit-section">
+
+                <div class="section-heading">
+
+                    <div>
+
+                        <h2>Información de registro</h2>
+
+                        <p>
+                            Fechas de creación y modificación del registro.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="details-grid">
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Fecha de creación
+                        </span>
+
+                        <span class="field-value">
+
+                            {{
+                            customer.createdAt
+                            | date:'dd/MM/yyyy HH:mm'
+                            }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Última actualización
+                        </span>
+
+                        <span class="field-value" [class.empty-value]="!customer.updatedAt">
+
+                            {{
+                            customer.updatedAt
+                            ? (
+                            customer.updatedAt
+                            | date:'dd/MM/yyyy HH:mm'
+                            )
+                            : 'Sin actualizaciones'
+                            }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <footer class="detail-actions">
+
+            <a routerLink="/customers" class="button secondary">
+
+                Regresar
+
+            </a>
+
+            <a [routerLink]="[
+          '/customers',
+          customer.id,
+          'edit'
+        ]" class="button primary">
+
+                Editar cliente
+
+            </a>
+
+            <button *ngIf="customer.active" type="button" class="button danger" [disabled]="deactivating"
+                (click)="deactivate()">
+
+                {{
+                deactivating
+                ? 'Desactivando...'
+                : 'Dar de baja'
+                }}
+
+            </button>
+
+        </footer>
+
+    </section>
+
 </div>
