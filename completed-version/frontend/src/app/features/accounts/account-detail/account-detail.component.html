@@ -1,39 +1,330 @@
-<p *ngIf="loading">
-    Cargando cuenta...
-</p>
+<div class="page-container">
 
-<p *ngIf="errorMessage" class="error">
-    {{ errorMessage }}
-</p>
+    <div *ngIf="loading" class="state-card">
 
-<div *ngIf="account" class="detail-container">
+        Cargando información de la cuenta...
 
-    <h1>Detalle de la cuenta</h1>
-
-    <div class="detail-row">
-        <strong>Código:</strong>
-        <span>{{ account.code }}</span>
     </div>
 
-    <div class="detail-row">
-        <strong>Nombre:</strong>
-        <span>{{ account.name }}</span>
+    <div *ngIf="errorMessage" class="alert error">
+
+        {{ errorMessage }}
+
     </div>
 
-    <div class="detail-row">
-        <strong>Descripción:</strong>
-        <span>{{ account.description }}</span>
-    </div>
+    <section *ngIf="account && !loading" class="detail-card">
 
-    <div class="detail-row">
-        <strong>Estado:</strong>
+        <header class="detail-header">
 
-        <span>
-            {{ account.active ? 'Activo' : 'Inactivo' }}
-        </span>
-    </div>
+            <div class="account-summary">
 
-    <a routerLink="/accounts" class="button secondary">
-        Regresar
-    </a>
+                <div class="account-icon">
+
+                    {{
+                    account.accountCurrency === 'HNL'
+                    ? 'L'
+                    : '$'
+                    }}
+
+                </div>
+
+                <div>
+
+                    <span class="section-label">
+                        Cuenta bancaria
+                    </span>
+
+                    <h1>{{ account.accountNumber }}</h1>
+
+                    <p>
+                        {{
+                        getAccountTypeLabel(
+                        account.accountType
+                        )
+                        }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span class="status" [class.active]="account.active" [class.inactive]="!account.active">
+
+                <span class="status-dot"></span>
+
+                {{ account.active ? 'Activa' : 'Inactiva' }}
+
+            </span>
+
+        </header>
+
+        <section class="balance-section">
+
+            <div>
+
+                <span class="balance-label">
+                    Saldo disponible
+                </span>
+
+                <strong class="balance-value">
+
+                    {{
+                    account.balance
+                    | currency:
+                    account.accountCurrency:
+                    'symbol-narrow':
+                    '1.2-2'
+                    }}
+
+                </strong>
+
+                <span class="balance-currency">
+                    {{ account.accountCurrency }}
+                </span>
+
+            </div>
+
+        </section>
+
+        <div class="detail-content">
+
+            <section class="detail-section">
+
+                <div class="section-heading">
+
+                    <h2>Información de la cuenta</h2>
+
+                    <p>
+                        Datos generales asociados a la cuenta bancaria.
+                    </p>
+
+                </div>
+
+                <div class="details-grid">
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Número de cuenta
+                        </span>
+
+                        <span class="field-value account-number">
+                            {{ account.accountNumber }}
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Tipo de cuenta
+                        </span>
+
+                        <span class="field-value">
+                            {{
+                            getAccountTypeLabel(
+                            account.accountType
+                            )
+                            }}
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Moneda
+                        </span>
+
+                        <span class="field-value">
+                            {{ account.accountCurrency }}
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Saldo
+                        </span>
+
+                        <span class="field-value">
+
+                            {{
+                            account.balance
+                            | currency:
+                            account.accountCurrency:
+                            'symbol-narrow':
+                            '1.2-2'
+                            }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field full-width">
+
+                        <span class="field-label">
+                            Descripción
+                        </span>
+
+                        <span class="field-value" [class.empty-value]="!account.description">
+
+                            {{
+                            account.description ||
+                            'Sin descripción'
+                            }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="detail-section owner-section">
+
+                <div class="section-heading">
+
+                    <h2>Cliente propietario</h2>
+
+                    <p>
+                        Información del titular de la cuenta.
+                    </p>
+
+                </div>
+
+                <div class="owner-card">
+
+                    <div class="owner-avatar">
+                        {{
+                        account.customerFullName
+                        .charAt(0)
+                        .toUpperCase()
+                        }}
+                    </div>
+
+                    <div class="owner-information">
+
+                        <strong>
+                            {{ account.customerFullName }}
+                        </strong>
+
+                        <span>
+                            {{ account.customerCode }}
+                        </span>
+
+                    </div>
+
+                    <a class="button small secondary" [routerLink]="[
+              '/customers',
+              account.customerId
+            ]">
+
+                        Ver cliente
+
+                    </a>
+
+                </div>
+
+            </section>
+
+            <section class="detail-section audit-section">
+
+                <div class="section-heading">
+
+                    <h2>Información de registro</h2>
+
+                    <p>
+                        Fechas de creación y actualización.
+                    </p>
+
+                </div>
+
+                <div class="details-grid">
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Fecha de creación
+                        </span>
+
+                        <span class="field-value">
+
+                            {{
+                            account.createdAt
+                            | date:'dd/MM/yyyy HH:mm'
+                            }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="detail-field">
+
+                        <span class="field-label">
+                            Última actualización
+                        </span>
+
+                        <span class="field-value" [class.empty-value]="!account.updatedAt">
+
+                            {{
+                            account.updatedAt
+                            ? (
+                            account.updatedAt
+                            | date:'dd/MM/yyyy HH:mm'
+                            )
+                            : 'Sin actualizaciones'
+                            }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <footer class="detail-actions">
+
+            <a routerLink="/accounts" class="button secondary">
+
+                Regresar
+
+            </a>
+
+            <a class="button primary" [routerLink]="[
+          '/accounts',
+          account.id,
+          'edit'
+        ]">
+
+                Editar cuenta
+
+            </a>
+
+            <button *ngIf="account.active" type="button" class="button danger" [disabled]="
+          deactivating ||
+          account.balance > 0
+        " [title]="
+          account.balance > 0
+            ? 'La cuenta tiene saldo disponible'
+            : 'Dar de baja la cuenta'
+        " (click)="deactivate()">
+
+                {{
+                deactivating
+                ? 'Desactivando...'
+                : 'Dar de baja'
+                }}
+
+            </button>
+
+        </footer>
+
+    </section>
+
 </div>

@@ -1,115 +1,228 @@
-<div class="page-header">
+<div class="page-container">
 
-    <div>
-        <h1>Clientes</h1>
-        <p>Administración de clientes bancarios.</p>
-    </div>
+    <header class="page-header">
 
-    <a routerLink="/customers/new" class="button primary">
-        Nuevo cliente
-    </a>
+        <div>
+            <span class="section-label">
+                Administración bancaria
+            </span>
+
+            <h1>Clientes</h1>
+
+            <p>
+                Consulte y administre los clientes registrados.
+            </p>
+        </div>
+
+        <a routerLink="/customers/new" class="button primary">
+
+            Nuevo cliente
+
+        </a>
+
+    </header>
+
+    <section class="content-card">
+
+        <form class="toolbar" (ngSubmit)="loadCustomers()">
+
+            <div class="search-container">
+
+                <label for="search">
+                    Buscar clientes
+                </label>
+
+                <input id="search" name="search" type="text" placeholder="Código, identidad o nombre del cliente"
+                    [(ngModel)]="search">
+
+            </div>
+
+            <button type="submit" class="button primary" [disabled]="loading">
+
+                Buscar
+
+            </button>
+
+            <button type="button" class="button secondary" [disabled]="loading || !search" (click)="clearSearch()">
+
+                Limpiar
+
+            </button>
+
+        </form>
+
+        <div *ngIf="loading" class="state-message">
+
+            Cargando clientes...
+
+        </div>
+
+        <div *ngIf="errorMessage" class="alert error">
+
+            {{ errorMessage }}
+
+        </div>
+
+        <div *ngIf="
+        !loading &&
+        customers.length > 0
+      " class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Cliente</th>
+                        <th>Identidad</th>
+                        <th>Teléfono</th>
+                        <th>Estado</th>
+
+                        <th class="actions-header">
+                            Acciones
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr *ngFor="let customer of customers">
+
+                        <td>
+
+                            <span class="customer-code">
+                                {{ customer.code }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="customer-name">
+                                {{ customer.fullName }}
+                            </span>
+
+                            <small class="customer-email">
+                                {{
+                                customer.email ||
+                                'Correo no registrado'
+                                }}
+                            </small>
+
+                        </td>
+
+                        <td>
+
+                            <span class="identity-number">
+                                {{ customer.identityNumber }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span [class.empty-value]="
+                  !customer.phoneNumber
+                ">
+
+                                {{
+                                customer.phoneNumber ||
+                                'No registrado'
+                                }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="status" [class.active]="customer.active" [class.inactive]="!customer.active">
+
+                                <span class="status-dot"></span>
+
+                                {{
+                                customer.active
+                                ? 'Activo'
+                                : 'Inactivo'
+                                }}
+
+                            </span>
+
+                        </td>
+
+                        <td class="actions">
+
+                            <a class="button small secondary" [routerLink]="[
+                  '/customers',
+                  customer.id
+                ]">
+
+                                Ver
+
+                            </a>
+
+                            <a class="button small primary" [routerLink]="[
+                  '/customers',
+                  customer.id,
+                  'edit'
+                ]">
+
+                                Editar
+
+                            </a>
+
+                            <button type="button" class="button small danger" [disabled]="
+                  !customer.active ||
+                  deactivatingCustomerId === customer.id
+                " [title]="
+                  customer.active
+                    ? 'Dar de baja al cliente'
+                    : 'El cliente ya está inactivo'
+                " (click)="deactivate(customer)">
+
+                                {{
+                                deactivatingCustomerId === customer.id
+                                ? 'Desactivando...'
+                                : 'Dar de baja'
+                                }}
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div *ngIf="
+        !loading &&
+        !errorMessage &&
+        customers.length === 0
+      " class="empty-state">
+
+            <div class="empty-icon">
+                C
+            </div>
+
+            <h2>No se encontraron clientes</h2>
+
+            <p>
+                No existen clientes que coincidan con la
+                búsqueda realizada.
+            </p>
+
+            <button *ngIf="search" type="button" class="button secondary" (click)="clearSearch()">
+
+                Limpiar búsqueda
+
+            </button>
+
+        </div>
+
+    </section>
 
 </div>
-
-<form class="search-form" (ngSubmit)="loadCustomers()">
-
-    <input type="text" name="search" placeholder="Buscar por código, identidad o nombre" [(ngModel)]="search">
-
-    <button type="submit" class="button primary" [disabled]="loading">
-        Buscar
-    </button>
-
-    <button type="button" class="button secondary" [disabled]="loading" (click)="clearSearch()">
-        Limpiar
-    </button>
-
-</form>
-
-<p *ngIf="loading" class="message">
-    Cargando clientes...
-</p>
-
-<p *ngIf="errorMessage" class="message error">
-    {{ errorMessage }}
-</p>
-
-<div class="table-container">
-    <table *ngIf="!loading && customers.length > 0">
-
-        <thead>
-            <tr>
-                <th>Código</th>
-                <th>Identidad</th>
-                <th>Nombre</th>
-                <th>Teléfono</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            <tr *ngFor="let customer of customers">
-
-                <td>{{ customer.code }}</td>
-
-                <td>{{ customer.identityNumber }}</td>
-
-                <td>{{ customer.fullName }}</td>
-
-                <td>
-                    {{ customer.phoneNumber || 'No registrado' }}
-                </td>
-
-                <td>
-                    <span class="status" [class.active]="customer.active" [class.inactive]="!customer.active">
-
-                        {{ customer.active ? 'Activo' : 'Inactivo' }}
-
-                    </span>
-                </td>
-
-                <td class="actions">
-
-                    <a class="button" [routerLink]="[
-              '/customers',
-              customer.id
-            ]">
-                        Ver
-                    </a>
-
-                    <a class="button primary" [routerLink]="[
-              '/customers',
-              customer.id,
-              'edit'
-            ]">
-                        Editar
-                    </a>
-
-                    <button type="button" class="button danger" [disabled]="
-              !customer.active ||
-              deactivatingCustomerId === customer.id
-            " (click)="deactivate(customer)">
-
-                        {{
-                        deactivatingCustomerId === customer.id
-                        ? 'Desactivando...'
-                        : 'Dar de baja'
-                        }}
-
-                    </button>
-
-                </td>
-
-            </tr>
-        </tbody>
-
-    </table>
-</div>
-
-<p *ngIf="
-    !loading &&
-    !errorMessage &&
-    customers.length === 0
-  " class="message">
-    No hay clientes registrados.
-</p>

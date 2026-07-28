@@ -1,1 +1,262 @@
-<p>account-form works!</p>
+<div class="page-container">
+
+    <section class="form-card">
+
+        <header class="form-header">
+
+            <div class="form-icon">
+                {{ isEditMode ? '✎' : '+' }}
+            </div>
+
+            <div>
+                <span class="section-label">
+                    Administración de cuentas
+                </span>
+
+                <h1>
+                    {{
+                    isEditMode
+                    ? 'Editar cuenta'
+                    : 'Nueva cuenta bancaria'
+                    }}
+                </h1>
+
+                <p>
+                    {{
+                    isEditMode
+                    ? 'Actualice el tipo y la descripción de la cuenta.'
+                    : 'Complete los datos para registrar una nueva cuenta.'
+                    }}
+                </p>
+            </div>
+
+        </header>
+
+        <div *ngIf="loading" class="state-message">
+
+            Cargando información...
+
+        </div>
+
+        <div *ngIf="errorMessage" class="alert error">
+
+            {{ errorMessage }}
+
+        </div>
+
+        <form *ngIf="!loading" #accountForm="ngForm" (ngSubmit)="save(accountForm)">
+
+            <div class="form-body">
+
+                <div *ngIf="!isEditMode" class="information-note">
+
+                    <strong>Información:</strong>
+
+                    Las cuentas se crean con saldo inicial
+                    L 0.00 y moneda HNL.
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="accountNumber">
+                            Número de cuenta
+                            <span class="required">*</span>
+                        </label>
+
+                        <input #accountNumber="ngModel" id="accountNumber" name="accountNumber" type="text" required
+                            minlength="10" maxlength="20" pattern="^[0-9]{10,20}$" placeholder="1000000001"
+                            [disabled]="isEditMode" [class.invalid]="
+                accountNumber.touched &&
+                accountNumber.invalid
+              " [(ngModel)]="account.accountNumber">
+
+                        <small *ngIf="isEditMode" class="field-help">
+
+                            El número de cuenta no puede modificarse.
+
+                        </small>
+
+                        <small *ngIf="
+                accountNumber.touched &&
+                accountNumber.invalid
+              " class="validation-error">
+
+                            El número debe contener entre
+                            10 y 20 dígitos.
+
+                        </small>
+
+                    </div>
+
+                    <div *ngIf="!isEditMode" class="form-group">
+
+                        <label for="customerId">
+                            Cliente
+                            <span class="required">*</span>
+                        </label>
+
+                        <select #customerId="ngModel" id="customerId" name="customerId" required [class.invalid]="
+                customerId.touched &&
+                customerId.invalid
+              " [(ngModel)]="account.customerId">
+
+                            <option [ngValue]="null">
+                                Seleccione un cliente
+                            </option>
+
+                            <option *ngFor="let customer of activeCustomers" [ngValue]="customer.id">
+
+                                {{ customer.code }} -
+                                {{ customer.fullName }}
+
+                            </option>
+
+                        </select>
+
+                        <small *ngIf="
+                customerId.touched &&
+                customerId.invalid
+              " class="validation-error">
+
+                            Debe seleccionar un cliente.
+
+                        </small>
+
+                        <small *ngIf="activeCustomers.length === 0" class="field-warning">
+
+                            No hay clientes activos disponibles.
+
+                        </small>
+
+                    </div>
+
+                    <div *ngIf="isEditMode" class="form-group">
+
+                        <label>
+                            Cliente propietario
+                        </label>
+
+                        <div class="readonly-field">
+
+                            <span class="readonly-code">
+                                {{ customerCode }}
+                            </span>
+
+                            <span>
+                                {{ customerFullName }}
+                            </span>
+
+                        </div>
+
+                        <small class="field-help">
+                            El propietario de la cuenta no puede
+                            modificarse.
+                        </small>
+
+                    </div>
+
+                    <div class="form-group full-width">
+
+                        <label for="accountType">
+                            Tipo de cuenta
+                            <span class="required">*</span>
+                        </label>
+
+                        <select #accountType="ngModel" id="accountType" name="accountType" required [class.invalid]="
+                accountType.touched &&
+                accountType.invalid
+              " [(ngModel)]="account.accountType">
+
+                            <option value="">
+                                Seleccione un tipo de cuenta
+                            </option>
+
+                            <option *ngFor="let type of accountTypes" [value]="type.value">
+
+                                {{ type.label }}
+
+                            </option>
+
+                        </select>
+
+                        <small *ngIf="
+                accountType.touched &&
+                accountType.invalid
+              " class="validation-error">
+
+                            Debe seleccionar un tipo de cuenta.
+
+                        </small>
+
+                    </div>
+
+                    <div class="form-group full-width">
+
+                        <label for="description">
+                            Descripción
+                        </label>
+
+                        <textarea #description="ngModel" id="description" name="description" rows="4" maxlength="250"
+                            placeholder="Descripción o propósito de la cuenta" [(ngModel)]="account.description">
+            </textarea>
+
+                        <div class="field-footer">
+
+                            <small class="field-help">
+                                Este campo es opcional.
+                            </small>
+
+                            <small class="character-counter">
+                                {{ account.description.length }}/250
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <footer class="form-actions">
+
+                <a class="button secondary" [routerLink]="
+            isEditMode && accountId
+              ? ['/accounts', accountId]
+              : ['/accounts']
+          ">
+
+                    Cancelar
+
+                </a>
+
+                <button type="submit" class="button primary" [disabled]="
+            saving ||
+            (
+              !isEditMode &&
+              activeCustomers.length === 0
+            )
+          ">
+
+                    {{
+                    saving
+                    ? 'Guardando...'
+                    : (
+                    isEditMode
+                    ? 'Actualizar cuenta'
+                    : 'Crear cuenta'
+                    )
+                    }}
+
+                </button>
+
+            </footer>
+
+        </form>
+
+    </section>
+
+</div>

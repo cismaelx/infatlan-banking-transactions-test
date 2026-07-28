@@ -1,69 +1,226 @@
-<div class="page-header">
-    <div>
-        <h1>Cuentas</h1>
-        <p>Catálogo de cuentas bancarios disponibles.</p>
-    </div>
+<div class="page-container">
+
+    <header class="page-header">
+
+        <div>
+            <span class="section-label">
+                Administración bancaria
+            </span>
+
+            <h1>Cuentas bancarias</h1>
+
+            <p>
+                Consulte y administre las cuentas registradas.
+            </p>
+        </div>
+
+        <a routerLink="/accounts/new" class="button primary">
+
+            Nueva cuenta
+
+        </a>
+
+    </header>
+
+    <section class="content-card">
+
+        <div class="toolbar">
+
+            <div class="search-container">
+
+                <label for="search">
+                    Buscar cuentas
+                </label>
+
+                <input id="search" name="search" type="text" placeholder="Número, cliente, código o tipo de cuenta"
+                    [(ngModel)]="search">
+
+            </div>
+
+            <button type="button" class="button secondary" [disabled]="!search" (click)="clearSearch()">
+
+                Limpiar
+
+            </button>
+
+        </div>
+
+        <div *ngIf="loading" class="state-message">
+
+            Cargando cuentas bancarias...
+
+        </div>
+
+        <div *ngIf="errorMessage" class="alert error">
+
+            {{ errorMessage }}
+
+        </div>
+
+        <div *ngIf="
+        !loading &&
+        filteredAccounts.length > 0
+      " class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Número de cuenta</th>
+                        <th>Cliente</th>
+                        <th>Tipo</th>
+                        <th>Saldo</th>
+                        <th>Estado</th>
+                        <th class="actions-header">
+                            Acciones
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr *ngFor="let account of filteredAccounts">
+
+                        <td>
+
+                            <span class="account-number">
+                                {{ account.accountNumber }}
+                            </span>
+
+                            <small class="currency-code">
+                                {{ account.accountCurrency }}
+                            </small>
+
+                        </td>
+
+                        <td>
+
+                            <span class="customer-name">
+                                {{ account.customerFullName }}
+                            </span>
+
+                            <small class="customer-code">
+                                {{ account.customerCode }}
+                            </small>
+
+                        </td>
+
+                        <td>
+                            {{
+                            getAccountTypeLabel(
+                            account.accountType
+                            )
+                            }}
+                        </td>
+
+                        <td>
+
+                            <span class="balance" [class.positive]="account.balance > 0">
+
+                                {{
+                                account.balance
+                                | currency:
+                                account.accountCurrency:
+                                'symbol-narrow':
+                                '1.2-2'
+                                }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="status" [class.active]="account.active" [class.inactive]="!account.active">
+
+                                <span class="status-dot"></span>
+
+                                {{
+                                account.active
+                                ? 'Activa'
+                                : 'Inactiva'
+                                }}
+
+                            </span>
+
+                        </td>
+
+                        <td class="actions">
+
+                            <a class="button small secondary" [routerLink]="[
+                  '/accounts',
+                  account.id
+                ]">
+
+                                Ver
+
+                            </a>
+
+                            <a class="button small primary" [routerLink]="[
+                  '/accounts',
+                  account.id,
+                  'edit'
+                ]">
+
+                                Editar
+
+                            </a>
+
+                            <button type="button" class="button small danger" [disabled]="
+                  !account.active ||
+                  account.balance > 0 ||
+                  deactivatingAccountId === account.id
+                " [title]="
+                  !account.active
+                    ? 'La cuenta ya está inactiva'
+                    : account.balance > 0
+                      ? 'La cuenta tiene saldo disponible'
+                      : 'Dar de baja la cuenta'
+                " (click)="deactivate(account)">
+
+                                {{
+                                deactivatingAccountId === account.id
+                                ? 'Desactivando...'
+                                : 'Dar de baja'
+                                }}
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div *ngIf="
+        !loading &&
+        !errorMessage &&
+        filteredAccounts.length === 0
+      " class="empty-state">
+
+            <div class="empty-icon">
+                $
+            </div>
+
+            <h2>No se encontraron cuentas</h2>
+
+            <p>
+                No existen cuentas que coincidan con la
+                búsqueda realizada.
+            </p>
+
+            <button *ngIf="search" type="button" class="button secondary" (click)="clearSearch()">
+
+                Limpiar búsqueda
+
+            </button>
+
+        </div>
+
+    </section>
+
 </div>
-
-<div class="search-form">
-    <input type="text" placeholder="Buscar por código o nombre" [(ngModel)]="search">
-
-    <button type="button" class="button secondary" (click)="clearSearch()">
-        Limpiar
-    </button>
-</div>
-
-<p *ngIf="loading" class="message">
-    Cargando cuentas...
-</p>
-
-<p *ngIf="errorMessage" class="message error">
-    {{ errorMessage }}
-</p>
-
-<table *ngIf="
-    !loading &&
-    filteredAccounts.length > 0
-  ">
-
-    <thead>
-        <tr>
-            <th>Código</th>
-            <th>Nombre</th>
-            <th>Descripción</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-
-    <tbody>
-        <tr *ngFor="let account of filteredAccounts">
-            <td>{{ account.code }}</td>
-
-            <td>{{ account.name }}</td>
-
-            <td>{{ account.description }}</td>
-
-            <td>
-                {{ account.active ? 'Activo' : 'Inactivo' }}
-            </td>
-
-            <td>
-                <a [routerLink]="[
-            '/accounts',
-            account.id
-          ]" class="button">
-                    Ver
-                </a>
-            </td>
-        </tr>
-    </tbody>
-</table>
-
-<p *ngIf="
-    !loading &&
-    !errorMessage &&
-    filteredAccounts.length === 0
-  " class="message">
-    No se encontraron cuentas.
-</p>

@@ -2,8 +2,14 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
-import { Account } from '../account.interface';
+import {
+  Account,
+  AccountType
+} from '../account.interface';
+
 import { AccountService } from '../account.service';
+
+import { getApiErrorMessage } from '../../../core/utils/http-error.util';
 
 @Component({
   selector: 'app-account-detail',
@@ -13,17 +19,20 @@ import { AccountService } from '../account.service';
     RouterLink
   ],
   templateUrl: './account-detail.component.html',
-  styleUrls: ['./account-detail.component.scss']
+  styleUrl: './account-detail.component.scss'
 })
 export class AccountDetailComponent implements OnInit {
 
   account?: Account;
+
   loading = true;
+  deactivating = false;
+
   errorMessage = '';
 
   constructor(
-    private activatedRoute: ActivatedRoute,
-    private accountService: AccountService
+    private readonly activatedRoute: ActivatedRoute,
+    private readonly accountService: AccountService
   ) {
   }
 
@@ -32,26 +41,91 @@ export class AccountDetailComponent implements OnInit {
       this.activatedRoute.snapshot.paramMap.get('id')
     );
 
-    if (!id) {
-      this.errorMessage = 'La cuenta no es válida.';
+    if (!Number.isInteger(id) || id <= 0) {
+      this.errorMessage =
+        'El identificador de la cuenta no es válido.';
+
       this.loading = false;
       return;
     }
 
+    this.loadAccount(id);
+  }
+
+  private loadAccount(id: number): void {
+    this.loading = true;
+    this.errorMessage = '';
+
     this.accountService.getById(id).subscribe({
-      next: response => {
-        this.account = response;
+      next: account => {
+        this.account = account;
         this.loading = false;
       },
       error: error => {
-        console.error(error);
-
-        this.errorMessage =
-          'No se pudo cargar la cuenta.';
+        this.errorMessage = getApiErrorMessage(
+          error,
+          'No se pudo cargar la cuenta.'
+        );
 
         this.loading = false;
       }
     });
   }
-  
+
+  deactivate(): void {
+    if (!this.account || !this.account.active)
+      return;
+
+    if (Number(this.account.balance) > 0) {
+      this.errorMessage =
+        'No se puede desactivar una cuenta con saldo disponible.';
+
+      return;
+    }
+
+    const confirmed = confirm(
+      `¿Desea dar de baja la cuenta ${this.account.accountNumber}?`
+    );
+
+    if (!confirmed)
+      return;
+
+    this.deactivating = true;
+    this.errorMessage = '';
+
+    this.accountService
+      .deactivate(this.account.id)
+      .subscribe({
+        next: () => {
+          if (this.account)
+            this.account.active = false;
+
+          this.deactivating = false;
+        },
+        error: error => {
+          this.errorMessage = getApiErrorMessage(
+            error,
+            'No se pudo desactivar la cuenta.'
+          );
+
+          this.deactivating = false;
+        }
+      });
+  }
+
+  getAccountTypeLabel(
+    accountType: AccountType
+  ): string {
+
+    switch (accountType) {
+      case 'SAVINGS':
+        return 'Cuenta de ahorro';
+
+      case 'CHECKING':
+        return 'Cuenta de cheques';
+
+      default:
+        return accountType;
+    }
+  }
 }
